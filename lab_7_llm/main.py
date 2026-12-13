@@ -82,9 +82,18 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         parts = data["messages"].str.split(", 'role': 'user'}", expand=True)
         data[ColumnNames.CONTEXT.value] = parts[0].str.split("'content': ", n=1).str[1].str[1:-1]
         data[ColumnNames.TARGET.value] = (
-            parts[1].str.split("'content': ", n=1)
-            .str[1].str.rsplit(", 'role': 'assistant'", n=1)
-            .str[0].str[1:-1]
+            parts[1]
+            .str.split("'content': ", n=1)
+            .str[1]
+            .str.rsplit(", 'role': 'assistant'", n=1)
+            .str[0]
+            .str[1:-1]
+        )
+        data[ColumnNames.QUESTION.value] = (
+            data[ColumnNames.QUESTION.value].str.split("\n\n", n=1).str[0]
+        )
+        data[ColumnNames.CONTEXT.value] = (
+            data[ColumnNames.CONTEXT.value].str.split("\\n\\n", n=1, regex=False).str[1]
         )
         self._data = data.drop(columns=["messages"])
 
@@ -155,8 +164,7 @@ class LLMPipeline(AbstractLLMPipeline):
             device (str): The device for inference
         """
         super().__init__(model_name, dataset, max_length, batch_size, device)
-        self._model = AutoModelForQuestionAnswering.from_pretrained(model_name,
-                                                                    dtype=torch.float32)
+        self._model = AutoModelForQuestionAnswering.from_pretrained(model_name, dtype=torch.float32)
         self._model.to(self._device)
         self._tokenizer = AutoTokenizer.from_pretrained(model_name)
 
@@ -209,7 +217,9 @@ class LLMPipeline(AbstractLLMPipeline):
         if self._model is None:
             raise ValueError("Model is not initialized")
         pairs = list(zip(*sample_batch))
-        inputs = self._tokenizer(pairs, padding=True, truncation=True, return_tensors="pt")
+        inputs = inputs = self._tokenizer(pairs, padding=True,
+                                          truncation=True, max_length=self._max_length,
+                                          return_tensors="pt").to(self._device)
         outputs = self._model(**inputs)
         starts = outputs.start_logits.argmax(dim=1)
         ends = outputs.end_logits.argmax(dim=1)

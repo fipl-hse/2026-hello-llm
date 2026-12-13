@@ -14,7 +14,7 @@ import pandas as pd
 import torch
 from datasets import load_dataset
 from pandas import DataFrame
-from torch.utils.data import Dataset
+from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
@@ -167,6 +167,9 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             str | None: A prediction
         """
+        if not self._model:
+            return None
+        return self._infer_batch([sample])[0]
 
     @report_time
     def infer_dataset(self) -> pd.DataFrame:
@@ -176,6 +179,15 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             pd.DataFrame: Data with predictions
         """
+        loader = DataLoader(self._dataset, self._batch_size)
+        predictions = []
+
+        for batch in loader:
+            predictions.extend(self._infer_batch(batch))
+
+        return DataFrame({"target": self._dataset[ColumnNames.TARGET.value],
+                          "predictions": predictions})
+
 
     @torch.no_grad()
     def _infer_batch(self, sample_batch: Sequence[tuple[str, ...]]) -> list[str]:
@@ -188,6 +200,16 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             list[str]: Model predictions as strings
         """
+        predictions = []
+        for row in sample_batch:
+            input_ids = self._tokenizer.encode(row[0],
+                                               padding=True,
+                                               truncation=True,
+                                               return_tensors="pt")
+            output_ids = self._model.generate(input_ids, max_new_tokens=100)
+            en_text = self._tokenizer.decode(output_ids[0], skip_special_tokens=True)
+            predictions.append(en_text)
+        return predictions
 
 
 class TaskEvaluator(AbstractTaskEvaluator):

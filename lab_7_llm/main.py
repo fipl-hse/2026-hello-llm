@@ -167,7 +167,7 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             str | None: A prediction
         """
-        if not self._model:
+        if self._model is None:
             return None
         return self._infer_batch([sample])[0]
 
@@ -179,13 +179,13 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             pd.DataFrame: Data with predictions
         """
-        loader = DataLoader(self._dataset, self._batch_size)
+        loader = DataLoader(self._dataset, self._batch_size, drop_last=False)
         predictions = []
 
         for batch in loader:
             predictions.extend(self._infer_batch(batch))
 
-        return DataFrame({"target": self._dataset[ColumnNames.TARGET.value],
+        return DataFrame({"target": self._dataset.data[ColumnNames.TARGET.value],
                           "predictions": predictions})
 
 
@@ -200,15 +200,16 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             list[str]: Model predictions as strings
         """
-        predictions = []
-        for row in sample_batch:
-            input_ids = self._tokenizer.encode(row[0],
-                                               padding=True,
-                                               truncation=True,
-                                               return_tensors="pt")
-            output_ids = self._model.generate(input_ids, max_new_tokens=100)
-            en_text = self._tokenizer.decode(output_ids[0], skip_special_tokens=True)
-            predictions.append(en_text)
+        texts = []
+        for sample in sample_batch:
+            texts.append(sample[0])
+        inputs = self._tokenizer(texts,
+                                 padding=True,
+                                 truncation=True,
+                                 max_length=self._max_length,
+                                 return_tensors="pt").to(self._device)
+        outputs = self._model.generate(**inputs, max_length=self._max_length)
+        predictions: list[str] = self._tokenizer.batch_decode(outputs, skip_special_tokens=True)
         return predictions
 
 

@@ -13,7 +13,7 @@ import pandas as pd
 import torch
 from datasets import load_dataset
 from pandas import DataFrame
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForQuestionAnswering, AutoTokenizer
 
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
@@ -175,7 +175,7 @@ class LLMPipeline(AbstractLLMPipeline):
         """
         if self._model is None:
             return None
-        return self._infer_batch(sample)[0]
+        return self._infer_batch([tuple([sample[0]]), tuple([sample[1]])])[0]
 
     @report_time
     def infer_dataset(self) -> pd.DataFrame:
@@ -220,8 +220,8 @@ class LLMPipeline(AbstractLLMPipeline):
             )
         outputs = self._model(**inputs)
 
-        answers_start = [torch.argmax(start_logits, dim=-1) for start_logits in outputs.start_logits]
-        answers_end = [torch.argmax(end_logits, dim=-1) + 1 for end_logits in outputs.end_logits]
+        answers_start = [torch.argmax(start_logits) for start_logits in outputs.start_logits]
+        answers_end = [torch.argmax(end_logits) + 1 for end_logits in outputs.end_logits]
         batch_preds = []
         for i, start in enumerate(answers_start):
             tokens = self._tokenizer.convert_ids_to_tokens(

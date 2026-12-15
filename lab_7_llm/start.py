@@ -18,17 +18,18 @@ def main() -> None:
     Run the translation pipeline.
     """
     current_path = Path(__file__).parent
+    csv_path = current_path / "dist/predictions.csv"
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
     settings = LabSettings(current_path / "settings.json")
-    
+
     importer = RawDataImporter(settings.parameters.dataset)
     importer.obtain()
 
     preprocessor = RawDataPreprocessor(importer.raw_data)
-    preprocessor.analyze()
+    print(preprocessor.analyze())
     preprocessor.transform()
 
-    dataset = TaskDataset(preprocessor.data)
-    print(len(dataset))
+    dataset = TaskDataset(preprocessor.data.iloc[: 100])
 
     pipeline = LLMPipeline(
         settings.parameters.model,
@@ -36,8 +37,11 @@ def main() -> None:
         GLOBAL_MAX_LENGTH,
         GLOBAL_BATCH_SIZE_TEST,
         DEVICE)
-    
-    result = pipeline
+
+    print(pipeline.infer_sample(dataset[2]))
+    pred_df = pipeline.infer_dataset()
+    pred_df.to_csv(csv_path)
+    result = pred_df
     assert result is not None, "Demo does not work correctly"
 
 

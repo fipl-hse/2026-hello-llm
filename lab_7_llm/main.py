@@ -13,7 +13,8 @@ import pandas as pd
 import torch
 from datasets import load_dataset
 from pandas import DataFrame
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, DataLoader
+from transformers import AutoModelForQuestionAnswering, AutoTokenizer
 
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.llm.metrics import Metrics
@@ -56,8 +57,10 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         """
         n_empty_rows = sum(self._raw_data.isna().any(axis=1))
         self._raw_data = self._raw_data.dropna()
+
         rd_copy = self._raw_data.copy()
         rd_copy['answers'] = rd_copy['answers'].astype('str')
+
         len_context = rd_copy['context'].str.len().to_list()
         len_question = rd_copy['question'].str.len().to_list()
         return {
@@ -77,7 +80,8 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         dataset = self._raw_data[['question', 'context', 'answers']]
         dataset.rename(columns={'answers': ColumnNames.TARGET.value}, inplace=True)
 
-        dataset[ColumnNames.TARGET.value] = dataset[ColumnNames.TARGET.value].apply(lambda x: x.get('text')[0])
+        dataset[ColumnNames.TARGET.value] = dataset[ColumnNames.TARGET.value].apply(
+            lambda x: x.get('text')[0])
 
         self._data = dataset
 
@@ -115,7 +119,7 @@ class TaskDataset(Dataset):
         Returns:
             tuple[str, ...]: The item to be received
         """
-        return tuple(self._data.iloc[index].to_list())
+        return tuple(self._data[['question', 'context']].iloc[index].to_list())
 
     @property
     def data(self) -> DataFrame:
@@ -146,11 +150,17 @@ class LLMPipeline(AbstractLLMPipeline):
             batch_size (int): The size of the batch inside DataLoader
             device (str): The device for inference
         """
-        self._model_name = model_name
-        self._dataset = dataset
-        self._device = device
-        self._batch_size = batch_size
-        self._max_length = max_length
+        super().__init__(
+            model_name=model_name,
+            dataset=dataset,
+            max_length=max_length,
+            batch_size=batch_size,
+            device=device,
+            )
+
+        self._model = AutoModelForQuestionAnswering.from_pretrained(
+            self._model_name).to(self._device).eval()
+        self._tokenizer = AutoTokenizer.from_pretrained(self._model_name)
 
     @report_time
     def infer_sample(self, sample: tuple[str, ...]) -> str | None:
@@ -163,6 +173,9 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             str | None: A prediction
         """
+        if self._model is None:
+            return None
+        return self._infer_batch(sample)[0]
 
     @report_time
     def infer_dataset(self) -> pd.DataFrame:
@@ -172,6 +185,19 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             pd.DataFrame: Data with predictions
         """
+        dataset_loader = DataLoader(
+            dataset=self._dataset,
+            batch_size=self._batch_size,
+            drop_last=False)
+        preds = []
+        for batch in dataset_loader:
+            preds += self._infer_batch(batch)
+        return pd.DataFrame(
+            {
+                ColumnNames.TARGET.value: self._dataset.data[ColumnNames.TARGET.value],
+                ColumnNames.PREDICTION.value: preds
+            }
+        )
 
     @torch.no_grad()
     def _infer_batch(self, sample_batch: Sequence[tuple[str, ...]]) -> list[str]:
@@ -184,6 +210,24 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             list[str]: Model predictions as strings
         """
+        inputs = self._tokenizer(
+            text=sample_batch[0],
+            text_pair=sample_batch[1],
+            return_tensors='pt',
+            padding=True,
+            truncation=True,
+            max_length=self._max_length,
+            )
+        outputs = self._model(**inputs)
+
+        answers_start = [torch.argmax(start_logits, dim=-1) for start_logits in outputs.start_logits]
+        answers_end = [torch.argmax(end_logits, dim=-1) + 1 for end_logits in outputs.end_logits]
+        batch_preds = []
+        for i, start in enumerate(answers_start):
+            tokens = self._tokenizer.convert_ids_to_tokens(
+                ids=inputs['input_ids'][i][start:answers_end[i]])
+            batch_preds.append(self._tokenizer.convert_tokens_to_string(tokens))
+        return batch_preds
 
 
 class TaskEvaluator(AbstractTaskEvaluator):

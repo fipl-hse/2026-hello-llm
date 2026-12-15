@@ -270,6 +270,7 @@ class TaskEvaluator(AbstractTaskEvaluator):
                 references.append(
                     {
                         'answers': {
+                            'answer_start': 
                             'text': [row.get(ColumnNames.TARGET.value, "")]
                         },
                         'id': row.get('')

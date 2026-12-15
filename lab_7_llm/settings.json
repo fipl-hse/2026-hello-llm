@@ -4,5 +4,5 @@
     "dataset": "kuznetsoffandrey/sberquad",
     "metrics": ["squad"]
   },
-  "target_score": 8
+  "target_score": 10
 }

@@ -4,6 +4,7 @@ Laboratory work.
 Working with Large Language Models.
 """
 
+import csv
 from pathlib import Path
 
 # pylint: disable=too-few-public-methods, undefined-variable, too-many-arguments, super-init-not-called
@@ -12,6 +13,7 @@ from typing import Iterable, Sequence
 import pandas as pd
 import torch
 from datasets import load_dataset
+from evaluate import load
 from pandas import DataFrame
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForQuestionAnswering, AutoTokenizer
@@ -243,6 +245,7 @@ class TaskEvaluator(AbstractTaskEvaluator):
             data_path (pathlib.Path): Path to predictions
             metrics (Iterable[Metrics]): List of metrics to check
         """
+        super().__init__(data_path=data_path, metrics=metrics)
 
     def run(self) -> dict:
         """
@@ -251,3 +254,25 @@ class TaskEvaluator(AbstractTaskEvaluator):
         Returns:
             dict: A dictionary containing information about the calculated metric
         """
+        metric_name = next(iter(self._metrics)).value
+        squad_metric = load(metric_name)
+        with open(self._data_path, mode='r', encoding='utf-8') as file:
+            csv_reader = csv.DictReader(file)
+            predictions = []
+            references = []
+            for row in csv_reader:
+                predictions.append(
+                    {
+                        'prediction_text': row.get(ColumnNames.PREDICTION.value, ""),
+                        'id': row.get('')
+                    }
+                )
+                references.append(
+                    {
+                        'answers': {
+                            'text': [row.get(ColumnNames.TARGET.value, "")]
+                        },
+                        'id': row.get('')
+                    }
+                )
+        return squad_metric.compute(predictions=predictions, references=references)

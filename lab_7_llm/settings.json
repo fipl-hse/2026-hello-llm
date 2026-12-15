@@ -2,7 +2,7 @@
   "parameters": {
     "model": "timpal0l/mdeberta-v3-base-squad2",
     "dataset": "kuznetsoffandrey/sberquad",
-    "metrics": []
+    "metrics": ["squad"]
   },
   "target_score": 8
 }

@@ -9,7 +9,13 @@ from pathlib import Path
 from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
 from core_utils.llm.time_decorator import report_time
 from core_utils.project.lab_settings import LabSettings
-from lab_7_llm.main import LLMPipeline, RawDataImporter, RawDataPreprocessor, TaskDataset
+from lab_7_llm.main import (
+    LLMPipeline,
+    RawDataImporter,
+    RawDataPreprocessor,
+    TaskDataset,
+    TaskEvaluator,
+)
 
 
 @report_time
@@ -18,8 +24,8 @@ def main() -> None:
     Run the translation pipeline.
     """
     current_path = Path(__file__).parent
-    csv_path = current_path / "dist/predictions.csv"
-    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    predictions_path = current_path / "dist/predictions.csv"
+    predictions_path.parent.mkdir(parents=True, exist_ok=True)
     settings = LabSettings(current_path / "settings.json")
 
     importer = RawDataImporter(settings.parameters.dataset)
@@ -40,8 +46,10 @@ def main() -> None:
 
     print(pipeline.infer_sample(dataset[2]))
     pred_df = pipeline.infer_dataset()
-    pred_df.to_csv(csv_path)
-    result = pred_df
+    pred_df.to_csv(predictions_path)
+
+    evaluator = TaskEvaluator(predictions_path, settings.parameters.metrics)
+    result = evaluator.run().get('f1')
     assert result is not None, "Demo does not work correctly"
 
 

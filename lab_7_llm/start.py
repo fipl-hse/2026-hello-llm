@@ -40,6 +40,7 @@ def main() -> None:
     print(dataset[0][0], '\n', result)
     print('--------------')
     result_path = Path(__file__).parent / "dist" / "predictions.csv"
+    result_path.parent.mkdir(parents=True, exist_ok=True)
     predictions = pipeline.infer_dataset()
     predictions.to_csv(result_path)
     assert result is not None, "Demo does not work correctly"

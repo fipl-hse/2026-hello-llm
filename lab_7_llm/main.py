@@ -200,9 +200,8 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             list[str]: Model predictions as strings
         """
-        texts = []
-        for sample in sample_batch:
-            texts.append(sample[0])
+        texts = list(sample_batch[0])
+
         inputs = self._tokenizer(texts,
                                  padding=True,
                                  truncation=True,

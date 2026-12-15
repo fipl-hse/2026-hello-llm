@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import torch
 from datasets import load_dataset
+from evaluate import load
 from pandas import DataFrame
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
@@ -225,6 +226,8 @@ class TaskEvaluator(AbstractTaskEvaluator):
             data_path (pathlib.Path): Path to predictions
             metrics (Iterable[Metrics]): List of metrics to check
         """
+        self._data_path = data_path
+        self._metrics = metrics
 
     def run(self) -> dict:
         """
@@ -233,3 +236,15 @@ class TaskEvaluator(AbstractTaskEvaluator):
         Returns:
             dict: A dictionary containing information about the calculated metric
         """
+        target_preds_df = pd.read_csv(self._data_path)
+        results = {}
+        predictions = target_preds_df['predictions'].tolist()
+        target = target_preds_df['target'].tolist()
+
+        for metric in self._metrics:
+            metric_name = str(metric.value)
+            metric_loaded = load(metric_name)
+            metric_result = metric_loaded.compute(predictions=predictions,
+                                                  references=target)
+            results[metric_name] = float(metric_result.get(metric_name))
+        return results

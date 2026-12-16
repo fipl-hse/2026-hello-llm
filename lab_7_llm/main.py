@@ -152,7 +152,7 @@ class TaskDataset(Dataset):
         Args:
             data (pandas.DataFrame): Original data
         """
-        self._data = data.head(100)
+        self._data = data
 
     def __len__(self) -> int:
         """

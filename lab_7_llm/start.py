@@ -7,6 +7,7 @@ Starter for demonstration of laboratory work.
 import json
 from pathlib import Path
 
+import pandas as pd
 from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
 from core_utils.llm.time_decorator import report_time
 from lab_7_llm.main import (
@@ -28,7 +29,7 @@ def main() -> None:
     with open(settings_path, "r", encoding="utf-8") as file:
         settings = json.load(file)
 
-    print("Mark 4: Loading of the chosen model and the chosen dataset")
+    print(f"\n\n{'#'*10} Mark 4: Loading of the chosen model and the chosen dataset {'#'*10}\n\n")
 
     model_name = settings["parameters"]["model"]
     dataset_name = settings["parameters"]["dataset"]
@@ -54,28 +55,39 @@ def main() -> None:
         device=DEVICE,
     )
 
-    print(f"Loaded model: {model_name}")
+    print(f"\nLoaded model: {model_name}")
     print(f"Loaded dataset: {dataset_name}")
 
-    print("Mark 6: Dataset properties analysis")
-
+    print(f"\n{'#'*10} Mark 6: Dataset properties analysis {'#'*10}\n")
     dataset_properties = preprocessor.analyze()
     print(dataset_properties)
 
     print(
-        "Mark 8: Model inference on one sample from the dataset and on the whole dataset"
+        f"\n{'#'*10} Mark 8: Model inference on one sample from the dataset and on the whole dataset {'#'*10}\n"
     )
 
     sample = dataset[0]
-    print(pipeline.infer_sample(sample))
-    result = pipeline.infer_dataset()
-
+    print(f"Sample:\n{sample}")
+    print(f"Prediction:\n{pipeline.infer_sample(sample)}")
+    ds = pipeline.infer_dataset()
     output_path = Path(__file__).parent / "dist" / "predictions.csv"
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    result.to_csv(output_path, index=False)
-    print(f"Predictions have been saved: {output_path}")
-    print(result.head())
+    ds.to_csv(output_path, index=False)
+    print(f"\nPredictions have been saved: {output_path}")
 
+    print("\nPredictions checks:")
+    assert output_path.exists() and output_path.stat().st_size > 0, "File is missing or empty."
+    result = pd.read_csv(output_path, keep_default_na=False)
+    assert "target" in result.columns and "predictions" in result.columns, "Incorrect columns."
+    print('File has "target" and "predictions" columns.')
+    assert len(result) == 100, "Incorrect number of rows."
+    print("File has 100 rows.")
+    assert result[["target", "predictions"]].notna().all().all(), "Empty rows."
+    print("No empty values in rows.")
+
+    with pd.option_context("display.max_rows", None,"display.width", None):
+        print(result)
+        
     assert result is not None, "Demo does not work correctly"
 
 

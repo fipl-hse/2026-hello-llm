@@ -11,6 +11,7 @@ import pandas as pd
 
 from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
 from core_utils.llm.time_decorator import report_time
+from core_utils.project.lab_settings import LabSettings
 from lab_7_llm.main import (
     LLMPipeline,
     RawDataImporter,
@@ -25,17 +26,16 @@ def main() -> None:
     Run the translation pipeline.
     """
 
-    settings_path = Path(__file__).parent / "settings.json"
-
-    with open(settings_path, "r", encoding="utf-8") as file:
-        settings = json.load(file)
+    current_path = Path(__file__).parent
+    settings = LabSettings(current_path / "settings.json")
+    if settings.parameters is None:
+        raise ValueError("Parameters are missing in settings.")
 
     print(
         f"\n\n{'#' * 10} Mark 4: Loading of the chosen model and the chosen dataset {'#' * 10}\n\n"
     )
-
-    model_name = settings["parameters"]["model"]
-    dataset_name = settings["parameters"]["dataset"]
+    model_name = settings.parameters.model
+    dataset_name = settings.parameters.dataset
 
     if dataset_name is None:
         raise ValueError("Dataset name hasn't been specified")

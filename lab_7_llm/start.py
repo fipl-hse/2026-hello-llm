@@ -29,7 +29,9 @@ def main() -> None:
     with open(settings_path, "r", encoding="utf-8") as file:
         settings = json.load(file)
 
-    print(f"\n\n{'#'*10} Mark 4: Loading of the chosen model and the chosen dataset {'#'*10}\n\n")
+    print(
+        f"\n\n{'#' * 10} Mark 4: Loading of the chosen model and the chosen dataset {'#' * 10}\n\n"
+    )
 
     model_name = settings["parameters"]["model"]
     dataset_name = settings["parameters"]["dataset"]
@@ -58,12 +60,12 @@ def main() -> None:
     print(f"\nLoaded model: {model_name}")
     print(f"Loaded dataset: {dataset_name}")
 
-    print(f"\n{'#'*10} Mark 6: Dataset properties analysis {'#'*10}\n")
+    print(f"\n{'#' * 10} Mark 6: Dataset properties analysis {'#' * 10}\n")
     dataset_properties = preprocessor.analyze()
     print(dataset_properties)
 
     print(
-        f"\n{'#'*10} Mark 8: Model inference on one sample from the dataset and on the whole dataset {'#'*10}\n"
+        f"\n{'#' * 10} Mark 8: Model inference on one sample from the dataset and on the whole dataset {'#' * 10}\n"
     )
 
     sample = dataset[0]
@@ -76,18 +78,22 @@ def main() -> None:
     print(f"\nPredictions have been saved: {output_path}")
 
     print("\nPredictions checks:")
-    assert output_path.exists() and output_path.stat().st_size > 0, "File is missing or empty."
+    assert output_path.exists() and output_path.stat().st_size > 0, (
+        "File is missing or empty."
+    )
     result = pd.read_csv(output_path, keep_default_na=False)
-    assert "target" in result.columns and "predictions" in result.columns, "Incorrect columns."
+    assert "target" in result.columns and "predictions" in result.columns, (
+        "Incorrect columns."
+    )
     print('File has "target" and "predictions" columns.')
     assert len(result) == 100, "Incorrect number of rows."
     print("File has 100 rows.")
     assert result[["target", "predictions"]].notna().all().all(), "Empty rows."
     print("No empty values in rows.")
 
-    with pd.option_context("display.max_rows", None,"display.width", None):
+    with pd.option_context("display.max_rows", None, "display.width", None):
         print(result)
-        
+
     assert result is not None, "Demo does not work correctly"
 
 

@@ -57,6 +57,9 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         text_columns = [column for column in self._raw_data.columns if column != "messages"]
         raw_data = self._raw_data.copy()
         raw_data[text_columns] = raw_data[text_columns].replace("", pd.NA)
+        raw_data["messages"] = raw_data["messages"].apply(
+            lambda x: pd.NA if isinstance(x, str) and x == "" else x
+        )
         not_empty = raw_data.dropna()
         prompt_len = not_empty["prompt"].str.len()
         messages_len = not_empty["messages"].astype(str).str.len()
@@ -217,9 +220,9 @@ class LLMPipeline(AbstractLLMPipeline):
         if self._model is None:
             raise ValueError("Model is not initialized")
         pairs = list(zip(*sample_batch))
-        inputs = inputs = self._tokenizer(pairs, padding=True,
-                                          truncation=True, max_length=self._max_length,
-                                          return_tensors="pt").to(self._device)
+        inputs = self._tokenizer(
+            pairs, padding=True, truncation=True, max_length=self._max_length, return_tensors="pt"
+        ).to(self._device)
         outputs = self._model(**inputs)
         starts = outputs.start_logits.argmax(dim=1)
         ends = outputs.end_logits.argmax(dim=1)

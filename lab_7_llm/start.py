@@ -43,7 +43,7 @@ def main() -> None:
     predictions = pipeline.infer_dataset()
     dist_path = current_path / "dist"
     dist_path.mkdir(exist_ok=True)
-    predictions.to_csv(dist_path / "predictions.csv", index=False)
+    predictions.to_csv(dist_path / "predictions.csv", index=False, encoding="utf-8")
 
     result = predictions
     assert result is not None, "Demo does not work correctly"

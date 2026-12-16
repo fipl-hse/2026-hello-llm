@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+
 from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
 from core_utils.llm.time_decorator import report_time
 from lab_7_llm.main import (
@@ -65,7 +66,8 @@ def main() -> None:
     print(dataset_properties)
 
     print(
-        f"\n{'#' * 10} Mark 8: Model inference on one sample from the dataset and on the whole dataset {'#' * 10}\n"
+        f"\n{'#' * 10} Mark 8: Model inference on one sample from the dataset \
+        and on the whole dataset {'#' * 10}\n"
     )
 
     sample = dataset[0]

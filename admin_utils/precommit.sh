@@ -61,7 +61,11 @@ else
 fi
 
 rm -rf .mypy_cache
-mypy "${DIRS_TO_CHECK[@]}"
+if [[ "$1" == "public" ]]; then
+  fiplconfig.check_mypy
+else
+  mypy "${DIRS_TO_CHECK[@]}"
+fi
 
 python -m flake8 "${DIRS_TO_CHECK[@]}"
 

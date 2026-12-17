@@ -2,7 +2,7 @@
 Collect and store inference analytics.
 """
 
-# pylint: disable=import-error, ç, too-many-branches, no-else-return, inconsistent-return-statements, too-many-locals, too-many-statements, wrong-import-order, too-many-return-statements
+# pylint: disable=import-error, duplicate-code, too-many-branches, no-else-return, inconsistent-return-statements, too-many-locals, too-many-statements, wrong-import-order, too-many-return-statements
 from pathlib import Path
 
 from pandas import DataFrame

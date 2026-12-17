@@ -4,7 +4,6 @@ Model Analysis Listing.
 
 # pylint: disable=duplicate-code, unused-argument
 
-from lab_8_analysis.helpers import get_max_context_length
 
 try:
     import torch
@@ -17,9 +16,17 @@ except ImportError:
     print('Library "torchinfo" not installed. Failed to import.')
 
 try:
-    from transformers import AutoModelForSeq2SeqLM, BertForSequenceClassification
+    from transformers import AutoModelForSeq2SeqLM, BertForSequenceClassification, PretrainedConfig
 except ImportError:
     print('Library "transformers" not installed. Failed to import.')
+
+
+def get_max_context_length(model_name: str) -> int:
+    """
+    Extract the maximum context length from the raw model configuration.
+    """
+    raw_config, _ = PretrainedConfig.get_config_dict(model_name)
+    return int(raw_config.get("max_length", 512))
 
 
 def run_classification_scenario() -> None:

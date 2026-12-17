@@ -196,6 +196,7 @@ disable_error_code = [
 module = [
     'admin_utils.references.get_datasets_analytics',
     'admin_utils.references.get_inference_analytics',
+    'admin_utils.references.get_importance_analytics',
     'admin_utils.references.get_references',
     'admin_utils.references.get_sft_references',
 ]

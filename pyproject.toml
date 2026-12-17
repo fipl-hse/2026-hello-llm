@@ -131,9 +131,11 @@ disable_error_code = [
 [[tool.mypy.overrides]]
 module = [
     'evaluate',
+    'matplotlib',
     'numpy',
     'peft',
     'torch.*',
+    'torchinfo',
 ]
 ignore_missing_imports = true
 
@@ -243,6 +245,10 @@ disable_error_code = [
 
 [[tool.mypy.overrides]]
 module = [
+    'core_utils.llm.attention',
+    'seminars.listing_9_transformer',
+    'seminars.listing_10_analyze_model',
+    'seminars.listing_11_attention',
     'seminars.listing_13_dashboard',
 ]
 disable_error_code = [

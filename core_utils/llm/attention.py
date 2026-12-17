@@ -13,13 +13,13 @@ except ImportError:
     torch = None  # type: ignore
 
 try:
-    import matplotlib.pyplot as plt  # type: ignore[import-untyped]
+    import matplotlib.pyplot as plt  # type: ignore
 except ImportError:
     print('Library "matplotlib" not installed. Failed to import.')
     plt = None  # type: ignore
 
 try:
-    import seaborn as sns  # type: ignore[import-untyped]
+    import seaborn as sns  # type: ignore
 except ImportError:
     print('Library "seaborn" not installed. Failed to import.')
     sns = None  # type: ignore

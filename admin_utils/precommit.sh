@@ -62,7 +62,7 @@ fi
 
 rm -rf .mypy_cache
 if [[ "$1" == "public" ]]; then
-  fiplconfig.check_mypy
+  PRECOMMIT_MYPY=1 fiplconfig.check_mypy
 else
   mypy "${DIRS_TO_CHECK[@]}"
 fi

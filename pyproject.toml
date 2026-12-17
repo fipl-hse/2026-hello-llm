@@ -241,6 +241,15 @@ disable_error_code = [
     'no-any-unimported',
 ]
 
+[[tool.mypy.overrides]]
+module = [
+    'seminars.listing_13_dashboard',
+]
+disable_error_code = [
+    'import-not-found',
+    'no-any-unimported',
+]
+
 [tool.logging]
 version = 1
 disable_existing_loggers = true

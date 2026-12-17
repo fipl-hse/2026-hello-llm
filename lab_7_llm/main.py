@@ -12,6 +12,7 @@ from typing import Iterable, Sequence
 import pandas as pd
 import torch
 from datasets import load_dataset
+from evaluate import load
 from pandas import DataFrame
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -65,15 +66,15 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         """
         data = self._raw_data.copy()
         data["labels"] = data["labels"].apply(tuple)
-        data = data.dropna()
+        data = data.replace("", pd.NA)
 
-        lengths = data["ru_text"].astype(str).str.len()
+        lengths = data.dropna()["ru_text"].astype(str).str.len()
 
         return {
-            "dataset_number_of_samples": int(len(data)),
-            "dataset_columns": int(len(data.columns)),
+            "dataset_number_of_samples": int(len(self._raw_data)),
+            "dataset_columns": int(len(self._raw_data.columns)),
             "dataset_duplicates": int(data.duplicated().sum()),
-            "dataset_empty_rows": int(self._raw_data.isna().all(axis=1).sum()),
+            "dataset_empty_rows": int(data.isna().any(axis=1).sum()),
             "dataset_sample_min_len": int(lengths.min()),
             "dataset_sample_max_len": int(lengths.max()),
         }
@@ -162,7 +163,7 @@ class TaskDataset(Dataset):
             tuple[str, ...]: The item to be received
         """
         row = self._data.iloc[index]
-        return str(row[ColumnNames.SOURCE.value]), str(row[ColumnNames.TARGET.value])
+        return (str(row[ColumnNames.SOURCE.value]),)
 
     @property
     def data(self) -> DataFrame:
@@ -194,8 +195,10 @@ class LLMPipeline(AbstractLLMPipeline):
             device (str): The device for inference
         """
         super().__init__(model_name, dataset, max_length, batch_size, device)
-        self._model = AutoModelForSequenceClassification.from_pretrained(model_name).to(device)
-        self._tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self._model = AutoModelForSequenceClassification.from_pretrained(
+            self._model_name, dtype=torch.float32
+        ).to(self._device)
+        self._tokenizer = AutoTokenizer.from_pretrained(self._model_name)
 
     @report_time
     def infer_sample(self, sample: tuple[str, ...]) -> str | None:
@@ -221,13 +224,17 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             pd.DataFrame: Data with predictions
         """
-        data_loader = DataLoader(self._dataset, batch_size=self._batch_size)
+        data_loader = DataLoader(
+            self._dataset,
+            batch_size=self._batch_size,
+            collate_fn=lambda samples: samples,
+        )
         predictions = []
-        targets = []
 
         for sample_batch in data_loader:
-            predictions.extend(self._infer_batch(sample_batch[0]))
-            targets.extend(sample_batch[1])
+            predictions.extend(self._infer_batch(sample_batch))
+
+        targets = self._dataset.data[ColumnNames.TARGET.value].tolist()
 
         return pd.DataFrame(
             {
@@ -288,4 +295,18 @@ class TaskEvaluator(AbstractTaskEvaluator):
         Returns:
             dict: A dictionary containing information about the calculated metric
         """
-        return {}
+        data = pd.read_csv(self._data_path)
+        predictions = data[ColumnNames.PREDICTION.value].astype(str).tolist()
+        targets = data[ColumnNames.TARGET.value].astype(str).tolist()
+
+        result = {}
+        for metric in self._metrics:
+            metric_evaluate = load(str(metric))
+            score = metric_evaluate.compute(
+                predictions=predictions,
+                references=targets,
+                average="micro",
+            )
+            result.update(score)
+
+        return result

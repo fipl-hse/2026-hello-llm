@@ -62,7 +62,7 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         data_norm = data.replace(r"^\s*$", pd.NA, regex=True)
         data_cleaned = data_norm.dropna()
         lengths = data_cleaned['en'].str.len()
-        empty_rows = data_norm.isna().any(axis=1).sum()
+        empty_rows = int(data_norm.isna().any(axis=1).sum())
 
         return {
             "dataset_number_of_samples": len(data),
@@ -163,7 +163,9 @@ class LLMPipeline(AbstractLLMPipeline):
         super().__init__(model_name, dataset, max_length, batch_size, device)
 
         self._tokenizer = AutoTokenizer.from_pretrained(model_name)
-        self._model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+        self._model = AutoModelForSeq2SeqLM.from_pretrained(
+            model_name,
+            torch_dtype=torch.float32,)
 
         self._model.to(device)
         self._model.eval()
@@ -205,6 +207,13 @@ class LLMPipeline(AbstractLLMPipeline):
 
         result: pd.DataFrame = self._dataset.data.copy()
         result[ColumnNames.PREDICTION.value] = predicts
+
+        result = result[
+            [
+                ColumnNames.TARGET.value,
+                ColumnNames.PREDICTION.value,
+            ]
+        ]
 
         return result
 
@@ -253,9 +262,7 @@ class TaskEvaluator(AbstractTaskEvaluator):
             data_path (pathlib.Path): Path to predictions
             metrics (Iterable[Metrics]): List of metrics to check
         """
-        self._data_path = data_path
-        self._metrics = metrics
-
+        super().__init__(data_path=data_path, metrics=metrics)
 
     def run(self) -> dict:
         """

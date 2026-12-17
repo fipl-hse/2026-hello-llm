@@ -6,6 +6,7 @@ Models for references comparison tool
 from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 import simplejson as json
 from pydantic import BaseModel, ConfigDict, Field, field_validator, RootModel
@@ -209,6 +210,65 @@ class InferenceReferencesModel(RootModel[dict[str, dict[str, str]]], JSONSeriali
             predictions (dict[str, str]): Predicted answers
         """
         self.root[model_name] = predictions
+
+
+class AttentionReferenceDTO(BaseModel):
+    """
+    Data transfer object for a single model attention reference
+    """
+
+    probe_text: str
+    layer: int
+    head: int
+    top_pairs: list[dict[str, Any]]
+
+
+class AttentionReferencesModel(RootModel[dict[str, AttentionReferenceDTO]], JSONSerializableMixin):
+    """
+    Model for storing multiple attention references
+    """
+
+    root: dict[str, AttentionReferenceDTO] = {}
+
+    def add(self, model_name: str, attention: dict) -> None:
+        """
+        Add model to storage
+
+        Args:
+            model_name (str): Name of model
+            attention (dict): Attention reference with top pairs
+        """
+        self.root[model_name] = AttentionReferenceDTO(**attention)
+
+
+class ImportanceReferenceDTO(BaseModel):
+    """
+    Data transfer object for a single model token importance reference
+    """
+
+    probe_text: str
+    top_tokens: list[dict[str, Any]]
+    ablated_scores: dict[str, dict[str, Decimal]]
+
+
+class ImportanceReferencesModel(
+    RootModel[dict[str, ImportanceReferenceDTO]], JSONSerializableMixin
+):
+    """
+    Model for storing multiple token importance references
+    """
+
+    root: dict[str, ImportanceReferenceDTO] = {}
+
+    def add(self, model_name: str, importance: dict) -> None:
+        """
+        Add model to storage
+
+        Args:
+            model_name (str): Name of model
+            importance (dict): Importance reference with top tokens and ablated scores
+        """
+        self.root[model_name] = ImportanceReferenceDTO(**importance)
 
 
 class DatasetReferencesModel(RootModel[dict[str, DatasetReferenceDTO]], JSONSerializableMixin):

@@ -1,0 +1,988 @@
+{
+    "Babelscape/wikineural-multilingual-ner": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9917568564414978,
+                "key_index": 16,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 16,
+                "query_text": "[SEP]",
+                "query_token": 102
+            },
+            {
+                "attention": 0.5855275392532349,
+                "key_index": 2,
+                "key_text": "animal",
+                "key_token": 18882,
+                "query_index": 2,
+                "query_text": "animal",
+                "query_token": 18882
+            },
+            {
+                "attention": 0.49996012449264526,
+                "key_index": 16,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 0,
+                "query_text": "[CLS]",
+                "query_token": 101
+            }
+        ]
+    },
+    "EleutherAI/gpt-neo-125m": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 1.0,
+                "key_index": 0,
+                "key_text": "The",
+                "key_token": 464,
+                "query_index": 0,
+                "query_text": "The",
+                "query_token": 464
+            },
+            {
+                "attention": 0.9097382426261902,
+                "key_index": 0,
+                "key_text": "The",
+                "key_token": 464,
+                "query_index": 1,
+                "query_text": " animal",
+                "query_token": 5044
+            },
+            {
+                "attention": 0.7221993803977966,
+                "key_index": 0,
+                "key_text": "The",
+                "key_token": 464,
+                "query_index": 2,
+                "query_text": " didn",
+                "query_token": 1422
+            }
+        ]
+    },
+    "EleutherAI/pythia-160m-deduped": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 1.0,
+                "key_index": 0,
+                "key_text": "The",
+                "key_token": 510,
+                "query_index": 0,
+                "query_text": "The",
+                "query_token": 510
+            },
+            {
+                "attention": 0.8594856858253479,
+                "key_index": 8,
+                "key_text": " it",
+                "key_token": 352,
+                "query_index": 9,
+                "query_text": " was",
+                "query_token": 369
+            },
+            {
+                "attention": 0.7666633725166321,
+                "key_index": 7,
+                "key_text": " because",
+                "key_token": 984,
+                "query_index": 8,
+                "query_text": " it",
+                "query_token": 352
+            }
+        ]
+    },
+    "Helsinki-NLP/opus-mt-en-fr": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.8492093682289124,
+                "key_index": 14,
+                "key_text": "</s>",
+                "key_token": 0,
+                "query_index": 12,
+                "query_text": "tired",
+                "query_token": 18231
+            },
+            {
+                "attention": 0.7937303185462952,
+                "key_index": 14,
+                "key_text": "</s>",
+                "key_token": 0,
+                "query_index": 13,
+                "query_text": ".",
+                "query_token": 3
+            },
+            {
+                "attention": 0.6759498715400696,
+                "key_index": 14,
+                "key_text": "</s>",
+                "key_token": 0,
+                "query_index": 11,
+                "query_text": "too",
+                "query_token": 1112
+            }
+        ]
+    },
+    "Helsinki-NLP/opus-mt-ru-en": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.8858733773231506,
+                "key_index": 8,
+                "key_text": "'",
+                "key_token": 18,
+                "query_index": 8,
+                "query_text": "'",
+                "query_token": 18
+            },
+            {
+                "attention": 0.7964714169502258,
+                "key_index": 0,
+                "key_text": "The",
+                "key_token": 32,
+                "query_index": 0,
+                "query_text": "The",
+                "query_token": 32
+            },
+            {
+                "attention": 0.7103671431541443,
+                "key_index": 31,
+                "key_text": ".",
+                "key_token": 3,
+                "query_index": 32,
+                "query_text": "</s>",
+                "query_token": 0
+            }
+        ]
+    },
+    "Helsinki-NLP/opus-mt-ru-es": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9899072647094727,
+                "key_index": 3,
+                "key_text": "mal",
+                "key_token": 12844,
+                "query_index": 3,
+                "query_text": "mal",
+                "query_token": 12844
+            },
+            {
+                "attention": 0.9813019633293152,
+                "key_index": 26,
+                "key_text": ".",
+                "key_token": 4,
+                "query_index": 26,
+                "query_text": ".",
+                "query_token": 4
+            },
+            {
+                "attention": 0.9680262804031372,
+                "key_index": 0,
+                "key_text": "The",
+                "key_token": 860,
+                "query_index": 0,
+                "query_text": "The",
+                "query_token": 860
+            }
+        ]
+    },
+    "IlyaGusev/rubertconv_toxic_clf": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9065630435943604,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 18,
+                "query_text": "[SEP]",
+                "query_token": 102
+            },
+            {
+                "attention": 0.4248872995376587,
+                "key_index": 5,
+                "key_text": "'",
+                "key_token": 118,
+                "query_index": 5,
+                "query_text": "'",
+                "query_token": 118
+            },
+            {
+                "attention": 0.37555423378944397,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 17,
+                "query_text": ".",
+                "query_token": 132
+            }
+        ]
+    },
+    "JackFram/llama-68m": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 1.0,
+                "key_index": 0,
+                "key_text": "<s>",
+                "key_token": 1,
+                "query_index": 0,
+                "query_text": "<s>",
+                "query_token": 1
+            },
+            {
+                "attention": 0.7613180875778198,
+                "key_index": 1,
+                "key_text": "The",
+                "key_token": 450,
+                "query_index": 2,
+                "query_text": "animal",
+                "query_token": 13019
+            },
+            {
+                "attention": 0.6189416646957397,
+                "key_index": 1,
+                "key_text": "The",
+                "key_token": 450,
+                "query_index": 1,
+                "query_text": "The",
+                "query_token": 450
+            }
+        ]
+    },
+    "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.6285713911056519,
+                "key_index": 15,
+                "key_text": "[SEP]",
+                "key_token": 2,
+                "query_index": 0,
+                "query_text": "[CLS]",
+                "query_token": 1
+            },
+            {
+                "attention": 0.5354735255241394,
+                "key_index": 15,
+                "key_text": "[SEP]",
+                "key_token": 2,
+                "query_index": 14,
+                "query_text": ".",
+                "query_token": 260
+            },
+            {
+                "attention": 0.45043423771858215,
+                "key_index": 14,
+                "key_text": ".",
+                "key_token": 260,
+                "query_index": 15,
+                "query_text": "[SEP]",
+                "query_token": 2
+            }
+        ]
+    },
+    "UrukHan/t5-russian-summarization": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.5118321776390076,
+                "key_index": 11,
+                "key_text": "the",
+                "key_token": 187,
+                "query_index": 24,
+                "query_text": "red",
+                "query_token": 10761
+            },
+            {
+                "attention": 0.48640626668930054,
+                "key_index": 20,
+                "key_text": "to",
+                "key_token": 474,
+                "query_index": 13,
+                "query_text": "ree",
+                "query_token": 10695
+            },
+            {
+                "attention": 0.45409122109413147,
+                "key_index": 11,
+                "key_text": "the",
+                "key_token": 187,
+                "query_index": 3,
+                "query_text": "mal",
+                "query_token": 20073
+            }
+        ]
+    },
+    "VMware/electra-small-mrqa": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.6171982288360596,
+                "key_index": 15,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 14,
+                "query_text": ".",
+                "query_token": 1012
+            },
+            {
+                "attention": 0.3145584464073181,
+                "key_index": 13,
+                "key_text": "tired",
+                "key_token": 5458,
+                "query_index": 12,
+                "query_text": "too",
+                "query_token": 2205
+            },
+            {
+                "attention": 0.29536911845207214,
+                "key_index": 4,
+                "key_text": "'",
+                "key_token": 1005,
+                "query_index": 5,
+                "query_text": "t",
+                "query_token": 1056
+            }
+        ]
+    },
+    "XSY/albert-base-v2-imdb-calssification": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9042475819587708,
+                "key_index": 14,
+                "key_text": ".",
+                "key_token": 9,
+                "query_index": 15,
+                "query_text": "[SEP]",
+                "query_token": 3
+            },
+            {
+                "attention": 0.5573590397834778,
+                "key_index": 15,
+                "key_text": "[SEP]",
+                "key_token": 3,
+                "query_index": 0,
+                "query_text": "[CLS]",
+                "query_token": 2
+            },
+            {
+                "attention": 0.5055675506591797,
+                "key_index": 2,
+                "key_text": "animal",
+                "key_token": 2383,
+                "query_index": 2,
+                "query_text": "animal",
+                "query_token": 2383
+            }
+        ]
+    },
+    "aiknowyou/it-emotion-analyzer": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.7322767376899719,
+                "key_index": 3,
+                "key_text": "##l",
+                "key_token": 30940,
+                "query_index": 2,
+                "query_text": "anima",
+                "query_token": 1699
+            },
+            {
+                "attention": 0.6725671291351318,
+                "key_index": 11,
+                "key_text": "be",
+                "key_token": 589,
+                "query_index": 12,
+                "query_text": "##cau",
+                "query_token": 17583
+            },
+            {
+                "attention": 0.622247576713562,
+                "key_index": 15,
+                "key_text": "was",
+                "key_token": 23366,
+                "query_index": 14,
+                "query_text": "it",
+                "query_token": 3760
+            }
+        ]
+    },
+    "blanchefort/rubert-base-cased-sentiment-rusentiment": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9456278681755066,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 18,
+                "query_text": "[SEP]",
+                "query_token": 102
+            },
+            {
+                "attention": 0.37529486417770386,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 0,
+                "query_text": "[CLS]",
+                "query_token": 101
+            },
+            {
+                "attention": 0.3471083641052246,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 17,
+                "query_text": ".",
+                "query_token": 132
+            }
+        ]
+    },
+    "cointegrated/rubert-base-cased-nli-threeway": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.8411725759506226,
+                "key_index": 25,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 25,
+                "query_text": "[SEP]",
+                "query_token": 102
+            },
+            {
+                "attention": 0.18670138716697693,
+                "key_index": 8,
+                "key_text": "t",
+                "key_token": 270,
+                "query_index": 8,
+                "query_text": "t",
+                "query_token": 270
+            },
+            {
+                "attention": 0.1759052574634552,
+                "key_index": 7,
+                "key_text": "'",
+                "key_token": 118,
+                "query_index": 7,
+                "query_text": "'",
+                "query_token": 118
+            }
+        ]
+    },
+    "cointegrated/rubert-tiny-bilingual-nli": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9664338231086731,
+                "key_index": 13,
+                "key_text": "tire",
+                "key_token": 21411,
+                "query_index": 14,
+                "query_text": "##d",
+                "query_token": 587
+            },
+            {
+                "attention": 0.90453040599823,
+                "key_index": 8,
+                "key_text": "street",
+                "key_token": 7314,
+                "query_index": 9,
+                "query_text": "because",
+                "query_token": 2048
+            },
+            {
+                "attention": 0.9009385108947754,
+                "key_index": 5,
+                "key_text": "t",
+                "key_token": 87,
+                "query_index": 6,
+                "query_text": "cross",
+                "query_token": 5588
+            }
+        ]
+    },
+    "cointegrated/rubert-tiny-toxicity": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.988041877746582,
+                "key_index": 13,
+                "key_text": "tire",
+                "key_token": 21411,
+                "query_index": 14,
+                "query_text": "##d",
+                "query_token": 587
+            },
+            {
+                "attention": 0.9868350625038147,
+                "key_index": 3,
+                "key_text": "didn",
+                "key_token": 11055,
+                "query_index": 4,
+                "query_text": "'",
+                "query_token": 11
+            },
+            {
+                "attention": 0.9275768399238586,
+                "key_index": 6,
+                "key_text": "cross",
+                "key_token": 5588,
+                "query_index": 7,
+                "query_text": "the",
+                "query_token": 531
+            }
+        ]
+    },
+    "cointegrated/rubert-tiny2-cedr-emotion-detection": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9585576057434082,
+                "key_index": 5,
+                "key_text": "t",
+                "key_token": 87,
+                "query_index": 6,
+                "query_text": "cross",
+                "query_token": 5588
+            },
+            {
+                "attention": 0.9336389899253845,
+                "key_index": 3,
+                "key_text": "didn",
+                "key_token": 11055,
+                "query_index": 4,
+                "query_text": "'",
+                "query_token": 11
+            },
+            {
+                "attention": 0.9218114018440247,
+                "key_index": 13,
+                "key_text": "tire",
+                "key_token": 21411,
+                "query_index": 14,
+                "query_text": "##d",
+                "query_token": 587
+            }
+        ]
+    },
+    "cross-encoder/qnli-distilroberta-base": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9439963102340698,
+                "key_index": 0,
+                "key_text": "<s>",
+                "key_token": 0,
+                "query_index": 1,
+                "query_text": "The",
+                "query_token": 133
+            },
+            {
+                "attention": 0.9137475490570068,
+                "key_index": 0,
+                "key_text": "<s>",
+                "key_token": 0,
+                "query_index": 0,
+                "query_text": "<s>",
+                "query_token": 0
+            },
+            {
+                "attention": 0.8706680536270142,
+                "key_index": 0,
+                "key_text": "<s>",
+                "key_token": 0,
+                "query_index": 2,
+                "query_text": " animal",
+                "query_token": 3477
+            }
+        ]
+    },
+    "dslim/distilbert-NER": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9992054104804993,
+                "key_index": 15,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 15,
+                "query_text": "[SEP]",
+                "query_token": 102
+            },
+            {
+                "attention": 0.5327914953231812,
+                "key_index": 9,
+                "key_text": "because",
+                "key_token": 1272,
+                "query_index": 1,
+                "query_text": "The",
+                "query_token": 1109
+            },
+            {
+                "attention": 0.4408862590789795,
+                "key_index": 0,
+                "key_text": "[CLS]",
+                "key_token": 101,
+                "query_index": 5,
+                "query_text": "t",
+                "query_token": 189
+            }
+        ]
+    },
+    "fabriceyhc/bert-base-uncased-ag_news": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.32376351952552795,
+                "key_index": 0,
+                "key_text": "[CLS]",
+                "key_token": 101,
+                "query_index": 15,
+                "query_text": "[SEP]",
+                "query_token": 102
+            },
+            {
+                "attention": 0.27919644117355347,
+                "key_index": 0,
+                "key_text": "[CLS]",
+                "key_token": 101,
+                "query_index": 10,
+                "query_text": "it",
+                "query_token": 2009
+            },
+            {
+                "attention": 0.26339009404182434,
+                "key_index": 11,
+                "key_text": "was",
+                "key_token": 2001,
+                "query_index": 9,
+                "query_text": "because",
+                "query_token": 2138
+            }
+        ]
+    },
+    "google-t5/t5-small": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9993292093276978,
+                "key_index": 0,
+                "key_text": "The",
+                "key_token": 37,
+                "query_index": 1,
+                "query_text": "animal",
+                "query_token": 2586
+            },
+            {
+                "attention": 0.8777728080749512,
+                "key_index": 2,
+                "key_text": "didn",
+                "key_token": 737,
+                "query_index": 3,
+                "query_text": "'",
+                "query_token": 31
+            },
+            {
+                "attention": 0.755412220954895,
+                "key_index": 8,
+                "key_text": "because",
+                "key_token": 250,
+                "query_index": 9,
+                "query_text": "it",
+                "query_token": 34
+            }
+        ]
+    },
+    "mrm8488/bert-mini2bert-mini-finetuned-cnn_daily_mail-summarization": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.5752668976783752,
+                "key_index": 6,
+                "key_text": "cross",
+                "key_token": 2892,
+                "query_index": 6,
+                "query_text": "cross",
+                "query_token": 2892
+            },
+            {
+                "attention": 0.5710564851760864,
+                "key_index": 3,
+                "key_text": "didn",
+                "key_token": 2134,
+                "query_index": 3,
+                "query_text": "didn",
+                "query_token": 2134
+            },
+            {
+                "attention": 0.5305066108703613,
+                "key_index": 2,
+                "key_text": "animal",
+                "key_token": 4111,
+                "query_index": 2,
+                "query_text": "animal",
+                "query_token": 4111
+            }
+        ]
+    },
+    "mrm8488/bert-small2bert-small-finetuned-cnn_daily_mail-summarization": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.362384170293808,
+                "key_index": 15,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 11,
+                "query_text": "was",
+                "query_token": 2001
+            },
+            {
+                "attention": 0.3499540090560913,
+                "key_index": 4,
+                "key_text": "'",
+                "key_token": 1005,
+                "query_index": 4,
+                "query_text": "'",
+                "query_token": 1005
+            },
+            {
+                "attention": 0.3392865061759949,
+                "key_index": 15,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 9,
+                "query_text": "because",
+                "query_token": 2138
+            }
+        ]
+    },
+    "nandakishormpai/t5-small-machine-articles-tag-generation": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9993311166763306,
+                "key_index": 0,
+                "key_text": "The",
+                "key_token": 37,
+                "query_index": 1,
+                "query_text": "animal",
+                "query_token": 2586
+            },
+            {
+                "attention": 0.8773218989372253,
+                "key_index": 2,
+                "key_text": "didn",
+                "key_token": 737,
+                "query_index": 3,
+                "query_text": "'",
+                "query_token": 31
+            },
+            {
+                "attention": 0.8180703520774841,
+                "key_index": 14,
+                "key_text": "</s>",
+                "key_token": 1,
+                "query_index": 14,
+                "query_text": "</s>",
+                "query_token": 1
+            }
+        ]
+    },
+    "papluca/xlm-roberta-base-language-detection": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.30120086669921875,
+                "key_index": 15,
+                "key_text": "</s>",
+                "key_token": 2,
+                "query_index": 0,
+                "query_text": "<s>",
+                "query_token": 0
+            },
+            {
+                "attention": 0.2732335925102234,
+                "key_index": 14,
+                "key_text": ".",
+                "key_token": 5,
+                "query_index": 12,
+                "query_text": "too",
+                "query_token": 5792
+            },
+            {
+                "attention": 0.2309325486421585,
+                "key_index": 14,
+                "key_text": ".",
+                "key_token": 5,
+                "query_index": 3,
+                "query_text": "didn",
+                "query_token": 15935
+            }
+        ]
+    },
+    "s-nlp/russian_toxicity_classifier": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9066329598426819,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 18,
+                "query_text": "[SEP]",
+                "query_token": 102
+            },
+            {
+                "attention": 0.440080851316452,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 17,
+                "query_text": ".",
+                "query_token": 132
+            },
+            {
+                "attention": 0.34092968702316284,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 0,
+                "query_text": "[CLS]",
+                "query_token": 101
+            }
+        ]
+    },
+    "tatiana-merz/turkic-cyrillic-classifier": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.9926113486289978,
+                "key_index": 16,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 16,
+                "query_text": "[SEP]",
+                "query_token": 102
+            },
+            {
+                "attention": 0.8163470029830933,
+                "key_index": 16,
+                "key_text": "[SEP]",
+                "key_token": 102,
+                "query_index": 0,
+                "query_text": "[CLS]",
+                "query_token": 101
+            },
+            {
+                "attention": 0.52912437915802,
+                "key_index": 2,
+                "key_text": "animal",
+                "key_token": 18882,
+                "query_index": 2,
+                "query_text": "animal",
+                "query_token": 18882
+            }
+        ]
+    },
+    "timpal0l/mdeberta-v3-base-squad2": {
+        "head": 0,
+        "layer": 0,
+        "probe_text": "The animal didn't cross the street because it was too tired.",
+        "top_pairs": [
+            {
+                "attention": 0.6398019194602966,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 2,
+                "query_index": 0,
+                "query_text": "[CLS]",
+                "query_token": 1
+            },
+            {
+                "attention": 0.6301406621932983,
+                "key_index": 0,
+                "key_text": "[CLS]",
+                "key_token": 1,
+                "query_index": 18,
+                "query_text": "[SEP]",
+                "query_token": 2
+            },
+            {
+                "attention": 0.43084555864334106,
+                "key_index": 18,
+                "key_text": "[SEP]",
+                "key_token": 2,
+                "query_index": 15,
+                "query_text": "",
+                "query_token": 260
+            }
+        ]
+    }
+}

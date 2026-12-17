@@ -8,6 +8,7 @@ if [[ "$1" == "public" ]]; then
     "core_utils"
     "seminars"
     "lab_7_llm"
+    "lab_8_analysis"
   )
 else
   DIRS_TO_CHECK=(

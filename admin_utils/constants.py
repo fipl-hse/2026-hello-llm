@@ -63,4 +63,8 @@ GLOBAL_LORA_DROPOUT = 0.0
 
 MAX_CONTEXT_LENGTH_DEFAULT = 20
 
+ATTENTION_PROBE_TEXT = "The animal didn't cross the street because it was too tired."
+ATTENTION_TOP_K = 3
+TOKEN_IMPORTANCE_TOP_K = 3
+
 QUANTIZATION_EXP = Decimal("1.00000")

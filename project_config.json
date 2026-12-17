@@ -121,6 +121,12 @@
             ],
             "json": [
                 "load"
+            ],
+            "fastapi": [
+                "FastAPI"
+            ],
+            "lab_9_sft.main": [
+                "LLMPipeline"
             ]
         },
         "specific_file_rules": {

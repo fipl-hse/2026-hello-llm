@@ -5,6 +5,8 @@ Attention Analysis Listing.
 # pylint: disable=duplicate-code, unused-argument, too-many-locals
 
 
+from pathlib import Path
+
 from core_utils.llm.attention import plot_attention_heatmap
 
 try:
@@ -99,7 +101,11 @@ def main() -> None:
 
     # 7. Plot heatmap
     heatmap_path = plot_attention_heatmap(
-        matrix=attention_matrix, tokens=tokens, layer=layer_idx, head=head_idx
+        matrix=attention_matrix,
+        tokens=tokens,
+        layer=layer_idx,
+        head=head_idx,
+        destination=Path("attention_heatmap.png"),
     )
     print(f"Saved plot: {heatmap_path}")
 

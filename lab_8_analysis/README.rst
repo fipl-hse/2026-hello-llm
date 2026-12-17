@@ -94,13 +94,17 @@ Technical solution
 | <https://pytorch.org/docs/stable/  |                                        |      |
 | data.html>`__                      |                                        |      |
 +------------------------------------+----------------------------------------+------+
-| `matplotlib                        | attention heatmap plotting             | 8    |
-| <https://matplotlib.org/           |                                        |      |
-| stable/>`__                        |                                        |      |
+| `torchinfo                         | model architecture and parameter count | 6    |
+| <https://github.com/TylerYep/      |                                        |      |
+| torchinfo>`__                      |                                        |      |
 +------------------------------------+----------------------------------------+------+
 | `evaluate                          | evaluating model performance           | 6    |
 | <https://huggingface.co/           |                                        |      |
 | docs/evaluate/index>`__            |                                        |      |
++------------------------------------+----------------------------------------+------+
+| `matplotlib                        | attention heatmap plotting             | 8    |
+| <https://matplotlib.org/           |                                        |      |
+| stable/>`__                        |                                        |      |
 +------------------------------------+----------------------------------------+------+
 
 .. important::
@@ -196,6 +200,8 @@ demonstrate the laboratory pipeline in the ``main()`` function.
 
    if __name__ == '__main__':
        main()
+
+.. important:: Set the random seed at the beginning of ``main()`` in ``start.py`` before loading the model.
 
 .. note:: You need to set the desired mark: 4, 6, 8 or 10 in the ``target_score`` field
           in the ``settings.json`` file. The higher the desired mark, the more
@@ -319,6 +325,7 @@ which allows to preprocess dataset.
 
                    * `Classification <https://fipl-hse.github.io/docs/llm_2026/task_cards/TASK_CLASSIFICATION.html>`__
                    * `Generation <https://fipl-hse.github.io/docs/llm_2026/task_cards/TASK_GENERATION.html>`__
+                   * `NER <https://fipl-hse.github.io/docs/llm_2026/task_cards/TASK_NER.html>`__
                    * `NLI <https://fipl-hse.github.io/docs/llm_2026/task_cards/TASK_NLI.html>`__
                    * `Neural Machine Translation <https://fipl-hse.github.io/docs/llm_2026/task_cards/TASK_NMT.html>`__
                    * `Summarization <https://fipl-hse.github.io/docs/llm_2026/task_cards/TASK_SUMMARIZATION.html>`__
@@ -465,15 +472,6 @@ Stage 4.1. Demonstrate the result in ``start.py``
 
 Demonstrate loading of the chosen model and the chosen dataset
 in the ``main()`` function of the ``start.py`` module.
-
-As parameters for initialization of :py:class:`lab_8_analysis.main.LLMPipeline` abstraction,
-use:
-
-    * ``batch_size`` = GLOBAL_BATCH_SIZE_TEST;
-    * ``max_length`` = GLOBAL_MAX_LENGTH;
-    * ``device`` = DEVICE.
-
-All these constants can be found in the ``admin_utils/constants.py`` file.
 
 Stage 4.2. Analyze model properties
 """""""""""""""""""""""""""""""""""
@@ -649,9 +647,8 @@ This class inherits from
 :py:class:`core_utils.llm.task_evaluator.AbstractTaskEvaluator` abstraction,
 which has the following internal attributes:
 
-    * ``self._metrics`` - an instance of
-      :py:class:`core_utils.llm.metrics.Metrics`
-      that provides the metric used for evaluation;
+    * ``self._metrics`` - a ``dict`` that maps metric names to the loaded
+      evaluation metric objects;
     * ``self._data_path`` - the path to the ``predictions.csv`` file.
 
 See the intended instantiation:
@@ -678,13 +675,14 @@ references using the specified metric and returns the evaluation result.
          - ``evaluate.load()`` — loads the selected evaluation metric;
          - ``compute()`` — calculates the metric using the predictions
          and reference answers.
+         Pass ``seed=GLOBAL_SEED`` to ``load()`` for reproducible evaluation.
 
 .. important:: There are some additional parameters for **Summarization** task
                which you can find in `Summarization <https://fipl-hse.github.io/docs/llm_2026/task_cards/TASK_SUMMARIZATION.html>`__ task card.
 
 .. note:: To compute the metrics you have to use
-          `compute() <https://huggingface.co/docs/datasets/v4.4.2/
-          en/package_reference/main_classes#datasets.Metric.compute>`__
+          `compute() <https://huggingface.co/docs/evaluate/main/
+          en/package_reference/main_classes#evaluate.EvaluationModule.compute>`__
           method from ``evaluate`` module.
 
 Stage 7.2. Demonstrate the result in ``start.py``
@@ -741,16 +739,13 @@ the last row from the first two, so the whole difference fits one line:
 
 Everything after this line is the same for all three shapes.
 
-Task constants live in ``admin_utils.constants``:
-
-    * ``ATTENTION_PROBE_TEXT`` - the sentence to analyze;
-    * ``ATTENTION_TOP_K`` - how many strongest pairs to report (3).
-
 The module ``core_utils.llm.attention`` provides for this task:
 
-    * ``ATTENTION_HEATMAP_PATH`` - the fixed path to the saved heatmap;
     * ``plot_attention_heatmap()`` - helper that draws the heatmap
       with word/subword token labels.
+
+The module ``lab_8_analysis.helpers`` provides ``ATTENTION_HEATMAP_PATH`` -
+the path to the saved heatmap.
 
 Implement method
 :py:meth:`lab_8_analysis.main.LLMPipeline.analyze_attention`
@@ -796,7 +791,13 @@ It should:
 
        token_ids = inputs["input_ids"][0].detach().cpu().tolist()
        tokens = self._tokenizer.convert_ids_to_tokens(token_ids)
-       plot_attention_heatmap(matrix, tokens, layer, head)
+       plot_attention_heatmap(
+           matrix=matrix,
+           tokens=tokens,
+           destination=ATTENTION_HEATMAP_PATH,
+           layer=layer,
+           head=head,
+       )
 
 6. Find the ``ATTENTION_TOP_K`` strongest connections in the whole matrix:
    the 3 cells with the largest attention values. Sort them by attention
@@ -860,17 +861,6 @@ for the model quality?** In this stage you run a small research:
 A decrease in the evaluation metric after removing the selected tokens
 suggests that these tokens may be important for the model's predictions.
 
-Task constants live in ``admin_utils.constants``:
-
-    * ``ATTENTION_PROBE_TEXT`` - the same probe sentence as in Stage 8;
-    * ``TOKEN_IMPORTANCE_TOP_K`` - how many important tokens to report (3).
-
-The module ``core_utils.llm.attention`` provides for this task:
-
-    * ``TOKEN_IMPORTANCE_PATH`` - the fixed path to the saved importance chart;
-    * ``plot_token_importance()`` - helper that draws a bar chart
-      of token importance with word/subword token labels;
-
 Stage 9.1. Find the most important tokens
 """""""""""""""""""""""""""""""""""""""""
 
@@ -910,23 +900,17 @@ The method should:
     The resulting vector contains one importance score per token
     in the input sequence.
 
-5. Save the importance chart for **all** tokens of the sequence:
+5. Convert the input ids to token ids and exclude special tokens
+   (BOS/EOS/PAD and alike) from the ranking:
 
    .. code:: py
 
        token_ids = inputs["input_ids"][0].detach().cpu().tolist()
-       tokens = self._tokenizer.convert_ids_to_tokens(token_ids)
-       plot_token_importance(received, tokens)
-
-6. Exclude special tokens (BOS/EOS/PAD and alike) from the ranking:
-
-   .. code:: py
-
        special_mask = self._tokenizer.get_special_tokens_mask(
            token_ids, already_has_special_tokens=True
        )
 
-7. Return the ``top_k`` non-special tokens with the highest received
+6. Return the ``top_k`` non-special tokens with the highest received
    attention, sorted by importance descending; ties are broken by the
    smaller ``index`` first. Every token is a dict with exactly these keys:
 

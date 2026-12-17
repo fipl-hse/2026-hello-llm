@@ -20,7 +20,13 @@
             "stubs": [
                 "main.py",
                 "start.py"
-            ]
+            ],
+            "settings": {
+                "ignore": [
+                    "lab_7_llm",
+                    "lab_9_sft"
+                ]
+            }
         },
         {
             "name": "lab_9_sft",

@@ -40,6 +40,7 @@ if [ -d "venv" ]; then
 else
     echo "Taking Python from global environment"
     which python
+    sed -i '' 's/^USE_VENV = True$/USE_VENV = False/' /usr/local/anaconda3/envs/_venv/lib/python3.13/site-packages/quality_control/constants.py
 fi
 
 export PYTHONPATH=$(pwd)

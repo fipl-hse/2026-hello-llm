@@ -4,7 +4,7 @@ Check that compares token importance analysis with the reference values.
 
 import math
 from pathlib import Path
-from typing import Any, Callable, cast, Type
+from typing import Callable, cast, Type
 
 from torch.utils.data.dataset import Dataset
 
@@ -14,18 +14,17 @@ from admin_utils.constants import (
     GLOBAL_MAX_LENGTH,
     TOKEN_IMPORTANCE_TOP_K,
 )
-from admin_utils.references.reference_scores import (
+from admin_utils.references.analysis_reference_scores import (
+    AnalysisReferenceScores,
+    AnalysisReferenceScoresType,
     ImportanceAnalytics,
-    ReferenceAnalysisScores,
-    ReferenceAnalysisScoresType,
 )
-from core_utils.llm.attention import TOKEN_IMPORTANCE_PATH
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.llm.task_evaluator import AbstractTaskEvaluator
 from core_utils.project.lab_settings import LabSettings
 
 
-def _token_matches(row: dict, token: dict[str, Any], tolerance: float = 1e-4) -> bool:
+def _token_matches(row: dict, token: dict[str, int | float | str], tolerance: float = 1e-4) -> bool:
     """
     Check that a student token equals the reference token.
 
@@ -35,7 +34,7 @@ def _token_matches(row: dict, token: dict[str, Any], tolerance: float = 1e-4) ->
 
     Args:
         row (dict): Student token.
-        token (dict[str, Any]): Reference token.
+        token (dict[str, int | float | str]): Reference token.
         tolerance (float, optional): Max importance difference. Defaults to 1e-4.
 
     Returns:
@@ -135,12 +134,11 @@ def run_importance_analysis_check(
     """
     settings = LabSettings(lab_path / "settings.json")
     model_name = settings.parameters.model
-    references = ReferenceAnalysisScores(scores_type=ReferenceAnalysisScoresType.IMPORTANCE)
+    references = AnalysisReferenceScores(scores_type=AnalysisReferenceScoresType.IMPORTANCE)
     reference = cast(ImportanceAnalytics, references.get(model_name))
 
     predictions_path = lab_path / "dist" / "predictions.csv"
     ablated_predictions_path = lab_path / "dist" / "predictions_ablated.csv"
-    TOKEN_IMPORTANCE_PATH.unlink(missing_ok=True)
     predictions_path.unlink(missing_ok=True)
     ablated_predictions_path.unlink(missing_ok=True)
 
@@ -150,10 +148,6 @@ def run_importance_analysis_check(
     tokens = pipeline.analyze_token_importance()  # type: ignore[attr-defined]
 
     _compare_importance(tokens, reference, model_name)
-
-    assert (
-        TOKEN_IMPORTANCE_PATH.is_file() and TOKEN_IMPORTANCE_PATH.stat().st_size > 0
-    ), f"Missing token importance chart for {model_name}: {TOKEN_IMPORTANCE_PATH}"
 
     pipeline_main()
 

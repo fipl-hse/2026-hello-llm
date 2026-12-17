@@ -3,7 +3,6 @@ Check that compares attention analysis with the reference values.
 """
 
 from pathlib import Path
-from typing import Any
 
 from torch.utils.data.dataset import Dataset
 
@@ -13,17 +12,17 @@ from admin_utils.constants import (
     GLOBAL_INFERENCE_BATCH_SIZE,
     GLOBAL_MAX_LENGTH,
 )
-from admin_utils.references.reference_scores import (
+from admin_utils.references.analysis_reference_scores import (
+    AnalysisReferenceScores,
+    AnalysisReferenceScoresType,
     AttentionAnalytics,
-    ReferenceAnalysisScores,
-    ReferenceAnalysisScoresType,
 )
-from core_utils.llm.attention import ATTENTION_HEATMAP_PATH
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.project.lab_settings import LabSettings
+from lab_8_analysis.helpers import ATTENTION_HEATMAP_PATH
 
 
-def _pair_matches(row: dict, pair: dict[str, Any], tolerance: float = 1e-4) -> bool:
+def _pair_matches(row: dict, pair: dict[str, int | float | str], tolerance: float = 1e-4) -> bool:
     """
     Check that a student pair equals the reference pair.
 
@@ -33,7 +32,7 @@ def _pair_matches(row: dict, pair: dict[str, Any], tolerance: float = 1e-4) -> b
 
     Args:
         row (dict): Student pair.
-        pair (dict[str, Any]): Reference pair.
+        pair (dict[str, int | float | str]): Reference pair.
         tolerance (float, optional): Max attention difference. Defaults to 1e-4.
 
     Returns:
@@ -106,7 +105,7 @@ def run_attention_analysis_check(
     """
     settings = LabSettings(lab_path / "settings.json")
     model_name = settings.parameters.model
-    references = ReferenceAnalysisScores(scores_type=ReferenceAnalysisScoresType.ATTENTION)
+    references = AnalysisReferenceScores(scores_type=AnalysisReferenceScoresType.ATTENTION)
 
     pipeline = pipeline_class(
         model_name,

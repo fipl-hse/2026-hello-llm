@@ -6,7 +6,6 @@ Models for references comparison tool
 from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
 
 import simplejson as json
 from pydantic import BaseModel, ConfigDict, Field, field_validator, RootModel
@@ -220,7 +219,7 @@ class AttentionReferenceDTO(BaseModel):
     probe_text: str
     layer: int
     head: int
-    top_pairs: list[dict[str, Any]]
+    top_pairs: list[dict[str, int | float | str]]
 
 
 class AttentionReferencesModel(RootModel[dict[str, AttentionReferenceDTO]], JSONSerializableMixin):
@@ -247,7 +246,7 @@ class ImportanceReferenceDTO(BaseModel):
     """
 
     probe_text: str
-    top_tokens: list[dict[str, Any]]
+    top_tokens: list[dict[str, int | float | str]]
     ablated_scores: dict[str, dict[str, Decimal]]
 
 

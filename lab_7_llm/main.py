@@ -62,13 +62,13 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         data_norm = data.replace(r"^\s*$", pd.NA, regex=True)
         data_cleaned = data_norm.dropna()
         lengths = data_cleaned['en'].str.len()
-        empty_rows = int(data_norm.isna().any(axis=1).sum())
+        empty_rows = data_norm.isna().any(axis=1).sum()
 
         return {
             "dataset_number_of_samples": len(data),
             "dataset_columns": len(data.columns),
             "dataset_duplicates": int(data.duplicated().sum()),
-            "dataset_empty_rows": empty_rows,
+            "dataset_empty_rows": int(empty_rows),
             "dataset_sample_max_len": int(lengths.max()),
             "dataset_sample_min_len": int(lengths.min()),
         }

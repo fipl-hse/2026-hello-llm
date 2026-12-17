@@ -4,6 +4,7 @@ Model Analysis Listing.
 
 # pylint: disable=duplicate-code, unused-argument
 
+MAX_CONTEXT_LENGTH_DEFAULT = 512
 
 try:
     import torch
@@ -26,7 +27,7 @@ def get_max_context_length(model_name: str) -> int:
     Extract the maximum context length from the raw model configuration.
     """
     raw_config, _ = PretrainedConfig.get_config_dict(model_name)
-    return int(raw_config.get("max_length", 512))
+    return int(raw_config.get("max_length", MAX_CONTEXT_LENGTH_DEFAULT))
 
 
 def run_classification_scenario() -> None:

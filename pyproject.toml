@@ -246,6 +246,8 @@ disable_error_code = [
 [[tool.mypy.overrides]]
 module = [
     'core_utils.llm.attention',
+    'lab_8_analysis.tests.attention_analysis_check',
+    'lab_8_analysis.tests.importance_analysis_check',
     'seminars.listing_9_transformer',
     'seminars.listing_10_analyze_model',
     'seminars.listing_11_attention',

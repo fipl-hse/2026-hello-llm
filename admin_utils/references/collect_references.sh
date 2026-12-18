@@ -19,10 +19,16 @@ python admin_utils/references/get_datasets_analytics.py
 python admin_utils/references/get_model_analytics.py
 
 # ~1 GPU min
+python admin_utils/references/get_attention_analytics.py
+
+# ~1 GPU min
 python admin_utils/references/get_inference_analytics.py
 
 # ~19 GPU min
 python admin_utils/references/get_references.py
+
+# ~20 GPU min
+python admin_utils/references/get_importance_analytics.py
 
 # ~9 GPU min
 python admin_utils/references/get_sft_references.py

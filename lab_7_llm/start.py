@@ -30,7 +30,7 @@ def main() -> None:
     Run the translation pipeline.
     """
     current_path = Path(__file__).parent
-    predictions_path = DIST_PATH / "predictions.csv"
+    predictions_path = current_path / "dist/predictions.csv"
     predictions_path.parent.mkdir(parents=True, exist_ok=True)
     settings = LabSettings(current_path / "settings.json")
 

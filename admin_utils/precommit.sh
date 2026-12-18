@@ -8,6 +8,7 @@ if [[ "$1" == "public" ]]; then
     "core_utils"
     "seminars"
     "lab_7_llm"
+    "lab_8_analysis"
   )
 else
   DIRS_TO_CHECK=(
@@ -39,6 +40,7 @@ if [ -d "venv" ]; then
 else
     echo "Taking Python from global environment"
     which python
+    sed -i '' 's/^USE_VENV = True$/USE_VENV = False/' /usr/local/anaconda3/envs/_venv/lib/python3.13/site-packages/quality_control/constants.py
 fi
 
 export PYTHONPATH=$(pwd)
@@ -53,7 +55,11 @@ python -m black "${DIRS_TO_CHECK[@]}"
 
 isort .
 
-python -m pylint "${DIRS_TO_CHECK[@]}"
+if [[ "$1" == "public" ]]; then
+  fiplconfig.check_lint --repository-type public
+else
+  python -m pylint "${DIRS_TO_CHECK[@]}"
+fi
 
 rm -rf .mypy_cache
 mypy "${DIRS_TO_CHECK[@]}"

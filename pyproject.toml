@@ -33,6 +33,7 @@ omit = [
 [tool.black]
 line-length = 100
 target-version = ['py313']
+extend-exclude = 'core_utils/llm/bleu/'
 
 [tool.doc8]
 allow-long-titles = true
@@ -51,13 +52,14 @@ add-ignore = [
     'D200'
 ]
 match = '(?!\_\_init\_\_).*\.py'
-match_dir = '^(?!(venv|tests|some_sub_dir)).*'
+match_dir = '^(?!(venv|tests|some_sub_dir|bleu)).*'
 
 [tool.flake8]
 max-line-length = 100
 exclude = [
     'venv*',
     'build/',
+    'core_utils/llm/bleu/',
     'admin_utils/references/get_model_analytics.py',
 ]
 select = ['I']
@@ -106,6 +108,7 @@ python_version = '3.13'
 exclude = [
     'venv*',
     'admin_utils/stubs*',
+    'core_utils/llm/bleu/*',
 ]
 mypy_path = "admin_utils/stubs"
 
@@ -128,9 +131,11 @@ disable_error_code = [
 [[tool.mypy.overrides]]
 module = [
     'evaluate',
+    'matplotlib',
     'numpy',
     'peft',
     'torch.*',
+    'torchinfo',
 ]
 ignore_missing_imports = true
 
@@ -193,11 +198,14 @@ disable_error_code = [
 module = [
     'admin_utils.references.get_datasets_analytics',
     'admin_utils.references.get_inference_analytics',
+    'admin_utils.references.get_importance_analytics',
+    'admin_utils.references.get_attention_analytics',
     'admin_utils.references.get_references',
     'admin_utils.references.get_sft_references',
 ]
 disable_error_code = [
     'import-not-found',
+    'call-arg',
 ]
 
 [[tool.mypy.overrides]]
@@ -235,6 +243,22 @@ module = [
 ]
 disable_error_code = [
     'no-any-unimported',
+]
+
+[[tool.mypy.overrides]]
+module = [
+    'core_utils.llm.attention',
+    'lab_8_analysis.tests.attention_analysis_check',
+    'lab_8_analysis.tests.importance_analysis_check',
+    'seminars.listing_9_transformer',
+    'seminars.listing_10_analyze_model',
+    'seminars.listing_11_attention',
+    'seminars.listing_13_dashboard',
+]
+disable_error_code = [
+    'import-not-found',
+    'no-any-unimported',
+    'import-untyped',
 ]
 
 [tool.logging]

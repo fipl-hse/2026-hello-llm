@@ -125,6 +125,61 @@
             "env": {
                 "PYTHONPATH": "${workspaceFolder}"
             }
+        },
+        {
+            "name": "[SEMINAR 6] Learn Model Analysis",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/seminars/listing_10_analyze_model.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        },
+        {
+            "name": "[SEMINAR 6] Learn Transformer",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/seminars/listing_9_transformer.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        },
+        {
+            "name": "[SEMINAR 6] Learn Attention",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/seminars/listing_11_attention.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        },
+        {
+            "name": "[SEMINAR 8] Learn PEFT",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/seminars/listing_12_peft.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        },
+        {
+            "name": "[SEMINAR 8] Learn FastAPI",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/seminars/listing_13_dashboard.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
         }
     ]
 }

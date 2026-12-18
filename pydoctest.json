@@ -7,6 +7,8 @@
         "seminars\\**\\*.py",
         "reference*/**/*_stub.py",
         "reference*\\**\\*_stub.py",
+        "core_utils/llm/bleu/**/*.py",
+        "core_utils\\llm\\bleu\\**\\*.py",
         "lab_*/**/*_stub.py",
         "lab_*\\**\\*_stub.py",
         "venv/**/*.py",

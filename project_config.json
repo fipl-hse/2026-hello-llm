@@ -20,7 +20,13 @@
             "stubs": [
                 "main.py",
                 "start.py"
-            ]
+            ],
+            "settings": {
+                "ignore": [
+                    "lab_7_llm",
+                    "lab_9_sft"
+                ]
+            }
         },
         {
             "name": "lab_9_sft",
@@ -121,6 +127,12 @@
             ],
             "json": [
                 "load"
+            ],
+            "fastapi": [
+                "FastAPI"
+            ],
+            "lab_9_sft.main": [
+                "LLMPipeline"
             ]
         },
         "specific_file_rules": {

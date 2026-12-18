@@ -46,7 +46,7 @@ def main() -> None:
     print_data_info(data_info)
     preprocessor.transform()
 
-    #dataset = TaskDataset(preprocessor.data.iloc[:100])
+    dataset = TaskDataset(preprocessor.data.iloc[:100])
 
    # pipeline = LLMPipeline(
    #     model_name=settings.parameters.model,

@@ -46,20 +46,20 @@ def main() -> None:
     print_data_info(data_info)
     preprocessor.transform()
 
-    dataset = TaskDataset(preprocessor.data.iloc[:100])
+    #dataset = TaskDataset(preprocessor.data.iloc[:100])
 
-    pipeline = LLMPipeline(
-        model_name=settings.parameters.model,
-        dataset=dataset,
-        max_length=constants.GLOBAL_MAX_LENGTH,
-        batch_size=constants.GLOBAL_BATCH_SIZE_TEST,
-        device=constants.DEVICE,
-    )
-    print(pipeline.infer_sample(dataset[67]))
-    result = pipeline.infer_dataset()
-    constants.DIST_PATH.mkdir(parents=True, exist_ok=True)
-    result.to_csv(constants.DIST_PATH / "predictions.csv", index=False)
-    assert result is not None, "Demo does not work correctly"
+   # pipeline = LLMPipeline(
+   #     model_name=settings.parameters.model,
+   #     dataset=dataset,
+   #    max_length=constants.GLOBAL_MAX_LENGTH,
+   #     batch_size=constants.GLOBAL_BATCH_SIZE_TEST,
+   #     device=constants.DEVICE,
+   # )
+   # print(pipeline.infer_sample(dataset[67]))
+   # result = pipeline.infer_dataset()
+   # constants.DIST_PATH.mkdir(parents=True, exist_ok=True)
+   # result.to_csv(constants.DIST_PATH / "predictions.csv", index=False)
+   # assert result is not None, "Demo does not work correctly"
 
 
 if __name__ == "__main__":

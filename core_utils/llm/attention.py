@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 try:
-    import torch
+    import torch  # type: ignore
 except ImportError:
     print('Library "torch" not installed. Failed to import.')
     torch = None  # type: ignore

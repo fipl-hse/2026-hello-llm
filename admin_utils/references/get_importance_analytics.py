@@ -10,7 +10,7 @@ NaN. Models already present in the output file are skipped, so an
 interrupted collection can be resumed.
 """
 
-# pylint: disable=import-error, wrong-import-order, too-many-locals, assignment-from-no-return, duplicate-code
+# pylint: disable=import-error, wrong-import-order, too-many-locals, assignment-from-no-return, duplicate-code, no-value-for-parameter
 
 from decimal import Decimal, ROUND_FLOOR
 from pathlib import Path

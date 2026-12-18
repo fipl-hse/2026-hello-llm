@@ -6,19 +6,6 @@ Working with Large Language Models.
 
 # pylint: disable=too-few-public-methods, undefined-variable, too-many-arguments, super-init-not-called, duplicate-code, too-many-locals, unused-argument
 from pathlib import Path
-from typing import Any, Iterable, Sequence
-
-import pandas as pd
-import torch
-from pandas import DataFrame
-from torch.utils.data import Dataset
-
-from core_utils.llm.llm_pipeline import AbstractLLMPipeline
-from core_utils.llm.metrics import Metrics
-from core_utils.llm.raw_data_importer import AbstractRawDataImporter
-from core_utils.llm.raw_data_preprocessor import AbstractRawDataPreprocessor
-from core_utils.llm.task_evaluator import AbstractTaskEvaluator
-from core_utils.llm.time_decorator import report_time
 
 
 def remove_tokens_from_text(
@@ -146,9 +133,7 @@ class LLMPipeline(AbstractLLMPipeline):
             dict: Properties of a model
         """
 
-    def analyze_attention(
-        self, text: str, layer: int = 0, head: int = 0
-    ) -> list[dict]:
+    def analyze_attention(self, text: str, layer: int = 0, head: int = 0) -> list[dict]:
         """
         Analyze one attention head: save its heatmap and return top pairs.
 
@@ -169,9 +154,7 @@ class LLMPipeline(AbstractLLMPipeline):
                 pairs, sorted by attention descending.
         """
 
-    def analyze_token_importance(
-        self, text: str, top_k: int
-    ) -> list[dict]:
+    def analyze_token_importance(self, text: str, top_k: int) -> list[dict]:
         """
         Average attention over all layers and heads and rank tokens by importance.
 

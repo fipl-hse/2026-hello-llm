@@ -2,7 +2,7 @@
 Collect and store attention analytics.
 """
 
-# pylint: disable=import-error, wrong-import-order
+# pylint: disable=import-error, wrong-import-order, no-value-for-parameter
 
 from pathlib import Path
 

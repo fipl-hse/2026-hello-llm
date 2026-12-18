@@ -6,7 +6,13 @@ Starter for demonstration of laboratory work.
 
 from pathlib import Path
 
-from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
+from admin_utils.constants import (
+    DEVICE,
+    DIST_PATH,
+    GLOBAL_BATCH_SIZE_TEST,
+    GLOBAL_MAX_LENGTH,
+    GLOBAL_NUM_SAMPLES,
+)
 from core_utils.llm.time_decorator import report_time
 from core_utils.project.lab_settings import LabSettings
 from lab_7_llm.main import (
@@ -24,18 +30,20 @@ def main() -> None:
     Run the translation pipeline.
     """
     current_path = Path(__file__).parent
-    predictions_path = current_path / "dist/predictions.csv"
+    predictions_path = DIST_PATH / "predictions.csv"
     predictions_path.parent.mkdir(parents=True, exist_ok=True)
     settings = LabSettings(current_path / "settings.json")
 
     importer = RawDataImporter(settings.parameters.dataset)
     importer.obtain()
 
+    if importer.raw_data is None:
+        raise ValueError("Raw data is not initialized")
     preprocessor = RawDataPreprocessor(importer.raw_data)
     print(preprocessor.analyze())
     preprocessor.transform()
 
-    dataset = TaskDataset(preprocessor.data.iloc[: 100])
+    dataset = TaskDataset(preprocessor.data.iloc[: GLOBAL_NUM_SAMPLES])
 
     pipeline = LLMPipeline(
         settings.parameters.model,
@@ -46,10 +54,11 @@ def main() -> None:
 
     print(pipeline.infer_sample(dataset[2]))
     pred_df = pipeline.infer_dataset()
-    pred_df.to_csv(predictions_path)
+    pred_df.to_csv(path_or_buf=predictions_path, index=False, encoding='utf-8')
 
     evaluator = TaskEvaluator(predictions_path, settings.parameters.metrics)
-    result = evaluator.run().get('f1')
+    result = evaluator.run()
+    print(result)
     assert result is not None, "Demo does not work correctly"
 
 

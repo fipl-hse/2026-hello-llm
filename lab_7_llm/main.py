@@ -18,12 +18,15 @@ from pandas import DataFrame
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForQuestionAnswering, AutoTokenizer
 
+from admin_utils.constants import GLOBAL_SEED
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.llm.metrics import Metrics
 from core_utils.llm.raw_data_importer import AbstractRawDataImporter
 from core_utils.llm.raw_data_preprocessor import AbstractRawDataPreprocessor, ColumnNames
 from core_utils.llm.task_evaluator import AbstractTaskEvaluator
 from core_utils.llm.time_decorator import report_time
+
+torch.manual_seed(GLOBAL_SEED)
 
 
 class RawDataImporter(AbstractRawDataImporter):
@@ -57,17 +60,17 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         Returns:
             dict: Dataset key properties
         """
-        n_empty_rows = sum(self._raw_data.isna().any(axis=1))
-        self._raw_data = self._raw_data.dropna()
-
         rd_copy = self._raw_data.copy()
         rd_copy['answers'] = rd_copy['answers'].astype('str')
 
-        len_context = rd_copy['context'].str.len().to_list()
-        len_question = rd_copy['question'].str.len().to_list()
+        len_context = rd_copy[ColumnNames.CONTEXT.value].str.len().to_list()
+        len_question = rd_copy[ColumnNames.QUESTION.value].str.len().to_list()
+
+        n_empty_rows = sum(self._raw_data.isna().any(axis=1))
+        self._raw_data = self._raw_data.dropna()
         return {
-            "dataset_number_of_samples": self._raw_data.shape[0],
-            "dataset_columns": self._raw_data.shape[1],
+            "dataset_number_of_samples": rd_copy.shape[0],
+            "dataset_columns": rd_copy.shape[1],
             "dataset_duplicates": sum(rd_copy.duplicated()),
             "dataset_empty_rows": n_empty_rows,
             "dataset_sample_min_len": min(len_context + len_question),
@@ -79,7 +82,7 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         """
         Apply preprocessing transformations to the raw dataset.
         """
-        dataset = self._raw_data[['question', 'context', 'answers']]
+        dataset = self._raw_data[[ColumnNames.QUESTION.value, ColumnNames.CONTEXT.value, 'answers']]
         dataset.rename(columns={'answers': ColumnNames.TARGET.value}, inplace=True)
 
         dataset[ColumnNames.TARGET.value] = dataset[ColumnNames.TARGET.value].apply(
@@ -121,7 +124,8 @@ class TaskDataset(Dataset):
         Returns:
             tuple[str, ...]: The item to be received
         """
-        return tuple(self._data[['question', 'context']].iloc[index].to_list())
+        return tuple(self._data[[ColumnNames.QUESTION.value,
+                                 ColumnNames.CONTEXT.value]].iloc[index].to_list())
 
     @property
     def data(self) -> DataFrame:
@@ -219,7 +223,10 @@ class LLMPipeline(AbstractLLMPipeline):
             padding=True,
             truncation=True,
             max_length=self._max_length,
-            )
+            ).to(self._device)
+
+        if self._model is None:
+            raise RuntimeError("Model is not initialized")
         outputs = self._model(**inputs)
 
         answers_start = [torch.argmax(start_logits) for start_logits in outputs.start_logits]
@@ -254,26 +261,35 @@ class TaskEvaluator(AbstractTaskEvaluator):
         Returns:
             dict: A dictionary containing information about the calculated metric
         """
-        metric_name = next(iter(self._metrics)).value
-        squad_metric = load(metric_name)
+        if not list(self._metrics):
+            raise ValueError("No metrics specified for evaluation")
         with open(self._data_path, mode='r', encoding='utf-8') as file:
             csv_reader = csv.DictReader(file)
             predictions = []
             references = []
-            for row in csv_reader:
+            for i, row in enumerate(csv_reader):
+                idx = str(i)
                 predictions.append(
                     {
                         'prediction_text': row.get(ColumnNames.PREDICTION.value, ""),
-                        'id': row.get('')
+                        'id': idx
                     }
                 )
                 references.append(
                     {
                         'answers': {
-                            'answer_start': 
+                            'answer_start': [0],
                             'text': [row.get(ColumnNames.TARGET.value, "")]
                         },
-                        'id': row.get('')
+                        'id': idx
                     }
                 )
-        return squad_metric.compute(predictions=predictions, references=references)
+        results = {}
+        for metric in self._metrics:
+            metric_instance = load(metric.value)
+            metric_results = metric_instance.compute(predictions=predictions,
+                                                     references=references)
+            metric_name = str(metric)
+            metric_value = metric_results["f1"]
+            results[metric_name] = metric_value
+        return results

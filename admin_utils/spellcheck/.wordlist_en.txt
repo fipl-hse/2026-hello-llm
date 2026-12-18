@@ -91,6 +91,7 @@ ast
 asynchronous
 at
 attention
+attentionanalytics
 attr
 attribute
 attributes
@@ -126,6 +127,7 @@ before
 behavior
 being
 below
+bert
 best
 better
 between
@@ -543,6 +545,8 @@ have
 he
 head
 headers
+heatmap
+heatmaps
 hello
 helps
 helsinki-nlp
@@ -578,6 +582,7 @@ implementation
 implemented
 implementing
 import
+importanceanalytics
 important
 importer
 improve
@@ -589,6 +594,7 @@ incomplete
 incorrect
 increase
 index
+indexerror
 indicate
 inefficient
 infer
@@ -727,11 +733,13 @@ maintaining
 make
 making
 many
+marian
 mark
 markup
 mask
 match
 math
+matplotlib
 matrices
 max
 maximal
@@ -793,6 +801,7 @@ necessary
 need
 needed
 needs
+neo
 ner
 nerllmpipeline
 neural
@@ -1057,6 +1066,7 @@ returns
 rewrite
 ria
 rj
+roberta
 rociourquijo
 root
 rougel
@@ -1084,6 +1094,8 @@ sberquad
 scale
 score
 script
+sdpa
+seaborn
 seara
 search
 searchers

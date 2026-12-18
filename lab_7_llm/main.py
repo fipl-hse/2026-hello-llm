@@ -162,7 +162,7 @@ class LLMPipeline(AbstractLLMPipeline):
         )
         self._tokenizer = LlamaTokenizer.from_pretrained(model_name)
         self._tokenizer.pad_token = self._tokenizer.eos_token
-        self._model = LlamaForCausalLM.from_pretrained(model_name).to(device)
+        self._model = LlamaForCausalLM.from_pretrained(model_name, dtype=torch.float32).to(device)
 
     @report_time
     def infer_sample(self, sample: tuple[str, ...]) -> str | None:
@@ -220,19 +220,13 @@ class LLMPipeline(AbstractLLMPipeline):
             padding=True,
             truncation=True,
             max_length=self._max_length,
-            return_tensors="pt"
+            return_tensors="pt",
         ).to(self._device)
 
-        generate_ids = self._model.generate(
-            **input_idx,
-            max_length=self._max_length
-        )
+        generate_ids = self._model.generate(**input_idx, max_length=self._max_length)
 
         predictions = self._tokenizer.batch_decode(
-            generate_ids[
-                :,
-                input_idx["input_ids"].shape[1]:
-            ],
+            generate_ids[:, input_idx["input_ids"].shape[1] :],
             skip_special_tokens=True,
         )
         return [prediction.strip() for prediction in predictions]

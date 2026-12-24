@@ -2,7 +2,10 @@
 Helpers for the large language models laboratory work.
 """
 
-from transformers import PretrainedConfig
+try:
+    from transformers import PretrainedConfig
+except ImportError:
+    print('Library "transformers" not installed. Failed to import.')
 
 
 def get_max_context_length(model_name: str) -> int:

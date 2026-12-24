@@ -3,9 +3,13 @@ Check that compares token importance analysis with the reference values.
 """
 
 import math
+from collections import Counter
+from collections.abc import Sized
 from pathlib import Path
 from typing import Callable, cast, Type
+from unittest.mock import patch
 
+from pandas import DataFrame
 from torch.utils.data.dataset import Dataset
 
 from admin_utils.constants import (
@@ -22,6 +26,7 @@ from admin_utils.references.analysis_reference_scores import (
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.llm.task_evaluator import AbstractTaskEvaluator
 from core_utils.project.lab_settings import LabSettings
+from lab_8_analysis.tests.infer_dataset_without_tokens_check import _texts
 
 
 def _token_matches(row: dict, token: dict[str, int | float | str], tolerance: float = 1e-4) -> bool:
@@ -113,6 +118,51 @@ def _compare_ablated_scores(
         )
 
 
+def _check_ablation_calls(
+    pipeline_class: type[AbstractLLMPipeline],
+    pipeline_main: Callable,
+    reference: ImportanceAnalytics,
+    model_name: str,
+) -> None:
+    """
+    Check that main removes the reference tokens through the pipeline methods.
+
+    Args:
+        pipeline_class (type[AbstractLLMPipeline]): Pipeline class.
+        pipeline_main (Callable): Lab main.
+        reference (ImportanceAnalytics): Importance reference.
+        model_name (str): Model name.
+    """
+    calls: list[list[int]] = []
+    original_without_tokens = pipeline_class.infer_dataset_without_tokens
+    original_infer_batch = pipeline_class._infer_batch  # pylint: disable=protected-access
+    expected_ids = sorted(cast(int, token["token"]) for token in reference["top_tokens"])
+
+    def recording_without_tokens(self: AbstractLLMPipeline, token_ids: list[int]) -> DataFrame:
+        assert (
+            sorted(token_ids) == expected_ids
+        ), f"start.py for {model_name} must call infer_dataset_without_tokens with {expected_ids}"
+        calls.append(token_ids)
+        with patch.object(
+            pipeline_class, "_infer_batch", autospec=True, wraps=original_infer_batch
+        ) as infer_batch:
+            result = cast(DataFrame, original_without_tokens(self, token_ids))
+        dataset = self._dataset  # pylint: disable=protected-access
+        texts = [text for index in range(len(cast(Sized, dataset))) for text in dataset[index]]
+        ablated = [text for call in infer_batch.call_args_list for text in _texts(call.args[1])]
+        assert ablated and Counter(ablated) != Counter(
+            texts
+        ), f"infer_dataset_without_tokens for {model_name} must infer ablated texts"
+        return result
+
+    pipeline_class.infer_dataset_without_tokens = recording_without_tokens
+    try:
+        pipeline_main()
+    finally:
+        pipeline_class.infer_dataset_without_tokens = original_without_tokens
+    assert calls, f"start.py for {model_name} must call infer_dataset_without_tokens"
+
+
 def run_importance_analysis_check(
     lab_path: Path,
     pipeline_class: type[AbstractLLMPipeline],
@@ -122,9 +172,9 @@ def run_importance_analysis_check(
     """
     Check the student's token importance research against the reference.
 
-    Verifies that the reported important tokens match the reference and
-    that the metric measured after removing these tokens from the dataset
-    inputs matches the reference ablated score.
+    Verifies that the reported important tokens and the metric measured
+    after removing them from the dataset inputs match the reference, and
+    that main ablates the dataset through the pipeline methods.
 
     Args:
         lab_path (Path): Path to the lab.
@@ -154,7 +204,7 @@ def run_importance_analysis_check(
 
     _compare_importance(tokens, reference, model_name)
 
-    pipeline_main()
+    _check_ablation_calls(pipeline_class, pipeline_main, reference, model_name)
 
     assert ablated_predictions_path.is_file(), (
         f"Missing ablated predictions for {model_name}: {ablated_predictions_path}. "

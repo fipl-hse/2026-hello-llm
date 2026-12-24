@@ -4,12 +4,57 @@ Laboratory work.
 Working with Large Language Models.
 """
 
-# pylint: disable=too-few-public-methods, undefined-variable, too-many-arguments, super-init-not-called, duplicate-code, too-many-locals, unused-argument
+# pylint: disable=too-few-public-methods, undefined-variable, too-many-arguments, super-init-not-called, duplicate-code, too-many-locals, unused-argument, ungrouped-imports, unused-import
 from pathlib import Path
+from typing import Iterable, Sequence
+
+try:
+    from pandas import DataFrame, read_csv, Series
+except ImportError:
+    print('Library "pandas" not installed. Failed to import.')
+    DataFrame = dict  # type: ignore
+try:
+    import torch
+    from torch.utils.data import DataLoader, Dataset
+except ImportError:
+    print('Library "torch" not installed. Failed to import.')
+    Dataset = None  # type: ignore
+try:
+    from transformers import (
+        AutoModelForCausalLM,
+        AutoModelForSeq2SeqLM,
+        AutoModelForSequenceClassification,
+        AutoModelForTokenClassification,
+        AutoTokenizer,
+        DebertaV2ForQuestionAnswering,
+        ElectraForCausalLM,
+        EncoderDecoderModel,
+        MBartForConditionalGeneration,
+    )
+except ImportError:
+    print('Library "transformers" not installed. Failed to import.')
+try:
+    from datasets import load_dataset
+except ImportError:
+    print('Library "datasets" not installed. Failed to import.')
+try:
+    from evaluate import load
+except ImportError:
+    print('Library "evaluate" not installed. Failed to import.')
+try:
+    from torchinfo import summary
+except ImportError:
+    print('Library "torchinfo" not installed. Failed to import.')
+from core_utils.llm.llm_pipeline import AbstractLLMPipeline
+from core_utils.llm.metrics import Metrics
+from core_utils.llm.raw_data_importer import AbstractRawDataImporter
+from core_utils.llm.raw_data_preprocessor import AbstractRawDataPreprocessor
+from core_utils.llm.task_evaluator import AbstractTaskEvaluator
+from core_utils.llm.time_decorator import report_time
 
 
 def remove_tokens_from_text(
-    text: str, tokenizer: Any, token_ids: Iterable[int], max_length: int
+    text: str, tokenizer: AutoTokenizer, token_ids: Iterable[int], max_length: int
 ) -> str:
     """
     Remove the given token ids from a text and decode the result back to a string.
@@ -20,7 +65,7 @@ def remove_tokens_from_text(
 
     Args:
         text (str): Text to ablate.
-        tokenizer (Any): Tokenizer used to encode and decode the text.
+        tokenizer (AutoTokenizer): Tokenizer used to encode and decode the text.
         token_ids (Iterable[int]): Token ids to remove.
         max_length (int): Maximum number of tokens kept before removal.
 
@@ -40,7 +85,7 @@ class RawDataImporter(AbstractRawDataImporter):
         Download a dataset.
 
         Raises:
-            TypeError: In case of downloaded dataset is not pd.DataFrame
+            TypeError: In case of downloaded dataset is not DataFrame
         """
 
 
@@ -66,10 +111,10 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
 
 class TaskDataset(Dataset):
     """
-    A class that converts pd.DataFrame to Dataset and works with it.
+    A class that converts DataFrame to Dataset and works with it.
     """
 
-    def __init__(self, data: pd.DataFrame) -> None:
+    def __init__(self, data: DataFrame) -> None:
         """
         Initialize an instance of TaskDataset.
 
@@ -133,14 +178,15 @@ class LLMPipeline(AbstractLLMPipeline):
             dict: Properties of a model
         """
 
-    def analyze_attention(self, text: str, layer: int = 0, head: int = 0) -> list[dict]:
+    def analyze_attention(self, text: str, top_k: int, layer: int, head: int) -> list[dict]:
         """
         Analyze one attention head: save its heatmap and return top pairs.
 
         Args:
-            text (str, optional): Text to analyze. Defaults to ATTENTION_PROBE_TEXT.
-            layer (int, optional): Attention layer index. Defaults to 0 (first layer).
-            head (int, optional): Attention head index. Defaults to 0 (first head).
+            text (str): Text to analyze.
+            top_k (int): Number of top attention links to return.
+            layer (int): Attention layer index.
+            head (int): Attention head index.
 
         Raises:
             ValueError: If the model is not initialized or the text is empty.
@@ -150,7 +196,7 @@ class LLMPipeline(AbstractLLMPipeline):
             list[dict]: One dict per strongest attention link with keys
                 query_index, query_token, query_text, key_index, key_token,
                 key_text, attention. ``*_token`` is the numeric token id,
-                ``*_text`` its decoded text. Exactly the top 3
+                ``*_text`` its decoded text. Exactly the top ``top_k``
                 pairs, sorted by attention descending.
         """
 
@@ -163,9 +209,8 @@ class LLMPipeline(AbstractLLMPipeline):
         excluded from the ranking.
 
         Args:
-            text (str, optional): Text to analyze. Defaults to ATTENTION_PROBE_TEXT.
-            top_k (int, optional): Number of important tokens to report.
-                Defaults to TOKEN_IMPORTANCE_TOP_K.
+            text (str): Text to analyze.
+            top_k (int): Number of important tokens to report.
 
         Raises:
             ValueError: If the model is not initialized or the text is empty.
@@ -178,18 +223,20 @@ class LLMPipeline(AbstractLLMPipeline):
         """
 
     @report_time
-    def infer_dataset_without_tokens(self, token_ids: list[int]) -> pd.DataFrame:
+    def infer_dataset_without_tokens(self, token_ids: list[int]) -> DataFrame:
         """
         Infer model on the whole dataset with the given tokens removed from inputs.
 
         Every source text is ablated with ``remove_tokens_from_text`` before
         inference, the rest of the pipeline is the same as in ``infer_dataset``.
+        For NER, tags of removed words are removed from the target column to keep
+        it aligned with the remaining source words.
 
         Args:
             token_ids (list[int]): Token ids to remove from every source text.
 
         Returns:
-            pd.DataFrame: Data with targets and ablated predictions.
+            DataFrame: Data with targets and ablated predictions.
         """
 
     @report_time
@@ -205,12 +252,12 @@ class LLMPipeline(AbstractLLMPipeline):
         """
 
     @report_time
-    def infer_dataset(self) -> pd.DataFrame:
+    def infer_dataset(self) -> DataFrame:
         """
         Infer model on a whole dataset.
 
         Returns:
-            pd.DataFrame: Data with predictions
+            DataFrame: Data with predictions
         """
 
     @torch.no_grad()

@@ -126,7 +126,7 @@ and it is placed on the same level as ``main.py``.
 +============================+================================================+==============+
 | ``parameters``             |Set up parameters for laboratory work           | ``dict``     |
 +----------------------------+------------------------------------------------+--------------+
-| ``parameters.model``       |Name of the the chosen model                    | ``str``      |
+| ``parameters.model``       |Name of the chosen model                        | ``str``      |
 +----------------------------+------------------------------------------------+--------------+
 | ``parameters.dataset``     |Name of the dataset                             | ``str``      |
 +----------------------------+------------------------------------------------+--------------+
@@ -185,7 +185,7 @@ Stage 0. Start working on the laboratory work
 
 Start your implementation by selecting a model and a dataset you are going to use.
 You can find all available model-dataset combinations
-in the `table <https://docs.google.com/spreadsheets/d/1pTPETVp6rFywmMyuGVvTOuVcUNyQTJodzo-GMTw0z7Y/edit?gid=963029521#gid=963029521>`__.
+in the `table <https://docs.google.com/spreadsheets/d/1pTPETVp6rFywmMyuGVvTOuVcUNyQTJodzo-GMTw0z7Y/edit?gid=1004112178#gid=1004112178>`__.
 
 .. note:: All logic for instantiating and using needed abstractions
           should be implemented in a ``main()`` function of a ``start.py`` module.
@@ -201,7 +201,8 @@ demonstrate the laboratory pipeline in the ``main()`` function.
    if __name__ == '__main__':
        main()
 
-.. important:: Set the random seed at the beginning of ``main()`` in ``start.py`` before loading the model.
+.. important:: Set the random seed with `transformers.set_seed()` method at the beginning of ``main()`` in ``start.py``.
+               Use number 77 as a random seed value.
 
 .. note:: You need to set the desired mark: 4, 6, 8 or 10 in the ``target_score`` field
           in the ``settings.json`` file. The higher the desired mark, the more
@@ -223,13 +224,13 @@ This class inherits from
 which has the following internal attributes:
 
     * ``self._hf_name`` - string with the name of the HuggingFace dataset;
-    * ``self._raw_data`` - downloaded pd.DataFrame.
+    * ``self._raw_data`` - downloaded ``pd.DataFrame``.
 
 .. important:: To get data from ``RawDataImporter`` abstraction, use
                :py:attr:`core_utils.llm.raw_data_importer.AbstractRawDataImporter.raw_data` property.
 
 .. note:: Property is a method with a ``@property`` decorator
-          that can be accessed like a field.
+          that can be accessed as a field.
 
 See the intended instantiation:
 
@@ -295,8 +296,8 @@ This class inherits from
 :py:class:`core_utils.llm.raw_data_preprocessor.AbstractRawDataPreprocessor` abstraction,
 which has the following internal attributes:
 
-    * ``self._raw_data`` - downloaded pd.DataFrame;
-    * ``self._data`` - preprocessed pd.DataFrame.
+    * ``self._raw_data`` - downloaded ``pd.DataFrame``;
+    * ``self._data`` - preprocessed ``pd.DataFrame``.
 
 .. important:: To get processed data from ``RawDataPreprocessor`` abstraction, use
                :py:attr:`core_utils.llm.raw_data_preprocessor.AbstractRawDataPreprocessor.data` property.
@@ -336,9 +337,6 @@ which allows to preprocess dataset.
 
 Follow the preprocessing instructions provided
 in the appropriate task card for your selected model-dataset combination.
-
-If the task card requires renaming columns,
-use the corresponding values from the ColumnNames class instead of hardcoding column names.
 
 Save your preprocessed dataset to ``self._data`` attribute.
 
@@ -397,7 +395,7 @@ PyTorch ``DataLoader`` calls this method to retrieve data for each batch.
 Implementing this method allows you to define how the data is retrieved
 from the dataset and how it is structured.
 The method should return a tuple containing the input text (source) required by the selected task.
-The target column is not returned by __getitem__().
+The target column is not returned by ``__getitem__()``.
 It remains available in the original DataFrame
 through the data property
 and is used later when constructing the predictions DataFrame.
@@ -436,7 +434,7 @@ which has the following internal attributes:
           You can find out which class you need to use
           through the ``architectures`` parameter of the model ``config`` object.
           Use the corresponding class from transformers,
-          such as an AutoModelForSeq2SeqLM or AutoModelForSequenceClassification.
+          such as an ``AutoModelForSeq2SeqLM`` or ``AutoModelForSequenceClassification``.
           Some architectures may require specific model classes instead of Auto Classes.
           Check the model documentation when necessary.
 
@@ -473,6 +471,12 @@ Stage 4.1. Demonstrate the result in ``start.py``
 Demonstrate loading of the chosen model and the chosen dataset
 in the ``main()`` function of the ``start.py`` module.
 
+As parameters for initialization of ``lab_8_analysis.main.LLMPipeline`` abstraction, use:
+
+    * ``batch_size``: 3;
+    * ``max_length``: 120;
+    * ``device``: cpu.
+
 Stage 4.2. Analyze model properties
 """""""""""""""""""""""""""""""""""
 
@@ -483,7 +487,8 @@ positional embedding length, depending on the architecture), ``output_shape``,
 ``num_trainable_params``, ``vocab_size``, ``size`` (total size of model parameters in bytes)
 and ``max_context_length``.
 For ``max_context_length`` use the provided
-``get_max_context_length(self._model_name)`` function from ``lab_8_analysis.helpers``.
+``get_max_context_length(self._model_name)`` function from
+``core_utils.llm.model_analysis``.
 For encoder-decoder models, pass both ``input_data`` and ``decoder_input_ids``
 to ``torchinfo.summary``. Obtain the decoder configuration from ``config.decoder``
 when it is available.
@@ -631,7 +636,8 @@ Demonstrate model inference on one sample from the dataset and on the whole data
 in the ``main()`` function of the ``start.py`` module.
 
 .. note:: After dataset inference you have to save
-          your predictions to ``dist/predictions.csv`` file in ``start.py``.
+          your predictions to ``dist/predictions.csv`` file in the lab folder.
+          The saving should be implemented in the ``start.py`` module.
 
 Stage 7. Introduce evaluation abstraction: ``TaskEvaluator``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -675,7 +681,7 @@ references using the specified metric and returns the evaluation result.
          - ``evaluate.load()`` — loads the selected evaluation metric;
          - ``compute()`` — calculates the metric using the predictions
          and reference answers.
-         Pass ``seed=GLOBAL_SEED`` to ``load()`` for reproducible evaluation.
+         Pass ``seed=77`` to ``load()`` for reproducible evaluation.
 
 .. important:: There are some additional parameters for **Summarization** task
                which you can find in `Summarization <https://fipl-hse.github.io/docs/llm_2026/task_cards/TASK_SUMMARIZATION.html>`__ task card.
@@ -702,7 +708,7 @@ each token in a sequence attends to other tokens.
 For each token, the model computes attention weights over the tokens
 in the sequence:
 
-- **Query** represents the token whose attention distribution we examine.
+- **Query** represents a token which attention distribution we examine.
 - **Key** represents a token that the query token can attend to.
 - **Attention weight** indicates the strength of the connection
   between a query token and a key token.
@@ -744,30 +750,24 @@ The module ``core_utils.llm.attention`` provides for this task:
     * ``plot_attention_heatmap()`` - helper that draws the heatmap
       with word/subword token labels.
 
-The module ``lab_8_analysis.helpers`` provides ``ATTENTION_HEATMAP_PATH`` -
-the path to the saved heatmap.
-
-Implement method
-:py:meth:`lab_8_analysis.main.LLMPipeline.analyze_attention`
-with the following signature:
+Save the heatmap to ``dist/attention_heatmap.png`` in the lab folder:
 
 .. code:: py
 
-    def analyze_attention(
-        self,
-        text: str = ATTENTION_PROBE_TEXT,
-        layer: int = 0,
-        head: int = 0,
-    ) -> list[dict]:
-        ...
+    current_path = Path(__file__).parent
+    attention_heatmap_path = current_path / "dist" / "attention_heatmap.png"
 
-The method takes the fixed probe text, the first layer and the first head.
+Implement method
+:py:meth:`lab_8_analysis.main.LLMPipeline.analyze_attention`
+which allows to analyze attention of one of the model's layers.
+
+The method takes the probe text, the number of strongest pairs to return,
+the layer index and the head index.
 It should:
 
 1. Tokenize ``text`` without padding and move it to ``self._device``.
 2. Switch the model to eager attention with ``set_attn_implementation("eager")``
-   (the default sdpa/flash never expose the attention matrix, so every model
-   needs this) and take the reading module: the one line from the note above.
+   and take the reading module: the one line from the note above.
 
    .. note:: The default SDPA and Flash Attention implementations
           do not expose the attention matrices required for this task.
@@ -794,16 +794,16 @@ It should:
        plot_attention_heatmap(
            matrix=matrix,
            tokens=tokens,
-           destination=ATTENTION_HEATMAP_PATH,
+           destination=attention_heatmap_path,
            layer=layer,
            head=head,
        )
 
-6. Find the ``ATTENTION_TOP_K`` strongest connections in the whole matrix:
-   the 3 cells with the largest attention values. Sort them by attention
+6. Find the ``top_k`` strongest connections in the whole matrix:
+   the ``top_k`` cells with the largest attention values. Sort them by attention
    in descending order; ties are broken by the smaller ``query_index``
    first and the smaller ``key_index`` second. Every pair is a dict
-   with exactly these keys:
+   with the following keys:
 
    +-----------------+-----------------------------------------------------------+
    | Key             | Description                                               |
@@ -824,33 +824,37 @@ It should:
    +-----------------+-----------------------------------------------------------+
 
    For the text use ``self._tokenizer.decode([id], skip_special_tokens=False)``.
-   The list has exactly 3 dicts: one per top pair.
-7. Return the list from the method: the only file artifact is the heatmap.
+   The list has exactly ``top_k`` dicts: one per top pair.
+7. Return the list from the method.
 
 The full attention matrix is neither stored in the reference nor returned:
-the method saves the heatmap and returns only the compact top-3 summary.
+the method saves the heatmap as a file and returns only the compact summary.
 
-.. note:: The reference and the check always use ``layer=0``, ``head=0``.
-          For every top pair the CI verifies the token positions,
+.. note:: For every top pair the CI verifies the token positions,
           the token ids, their text representations and the attention
           strength (with a small numeric tolerance). The order of pairs
-          in the returned list does not matter: they are compared as a set.
+          in the returned list does not matter.
 
 Stage 8.1. Demonstrate the result in ``start.py``
 """""""""""""""""""""""""""""""""""""""""""""""""
 
 .. important:: **Stage 8** is required to get the mark **8**.
 
-Call ``analyze_attention(layer=0, head=0)`` in the ``main()`` function of the ``start.py``
-module after the baseline inference and evaluation blocks and print
-the obtained top pairs.
+Demonstrate attention analysis in the ``main()`` function
+of the ``start.py`` module.
+
+.. note:: Use value 3 for ``top_k`` parameter. You are intended to analyze attention
+          of the first attention head on the first layer of the model.
+          Specify them with the correct indices.
+          Use the following text for analysis:
+          "The animal didn't cross the street because it was too tired."
 
 Stage 9. Research token importance
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The heatmap from Stage 8 shows what one attention head looks at.
 The natural next question is: **which tokens are actually important
-for the model quality?** In this stage you run a small research:
+for the model quality?** In this stage we run a small research:
 
     1. Average the attention heatmaps over **all layers and all heads**.
     2. Find the most important tokens in the averaged map.
@@ -866,16 +870,7 @@ Stage 9.1. Find the most important tokens
 
 Implement method
 :py:meth:`lab_8_analysis.main.LLMPipeline.analyze_token_importance`
-with the following signature:
-
-.. code:: py
-
-    def analyze_token_importance(
-        self,
-        text: str = ATTENTION_PROBE_TEXT,
-        top_k: int = TOKEN_IMPORTANCE_TOP_K,
-    ) -> list[dict]:
-        ...
+which allows to analyze the most important tokens for the model.
 
 The method should:
 
@@ -927,26 +922,20 @@ The method should:
    +----------------+----------------------------------------------------------+
 
    For the text use ``self._tokenizer.decode([id], skip_special_tokens=False)``.
-   The list has exactly 3 dicts: one per important token.
+   The list has exactly ``top_k`` dicts: one per important token.
 
 Stage 9.2. Infer the dataset without the important tokens
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 Implement function
-:py:func:`lab_8_analysis.main.remove_tokens_from_text` with the signature
-``remove_tokens_from_text(text, tokenizer, token_ids, max_length) -> str``.
+:py:func:`lab_8_analysis.main.remove_tokens_from_text`.
 It should tokenize ``text`` with truncation to ``max_length``, remove every
 occurrence of the given token ids and decode the remaining ids back to a string
 without special tokens.
 
 Implement method
 :py:meth:`lab_8_analysis.main.LLMPipeline.infer_dataset_without_tokens`
-with the following signature:
-
-.. code:: py
-
-    def infer_dataset_without_tokens(self, token_ids: list[int]) -> pd.DataFrame:
-        ...
+which allows to run inference with exclusion of the important tokens.
 
 This procedure is called token ablation: selected tokens are removed
 from the model inputs to investigate how their absence affects
@@ -954,7 +943,7 @@ the model's predictions.
 
 The method repeats ``infer_dataset`` (``DataLoader`` with ``self._batch_size``,
 predictions collected through ``_infer_batch``), but before inference every
-source text of the batch is ablated with the function above:
+source text of the batch is ablated with the token removal function:
 
 .. code:: py
 
@@ -965,14 +954,13 @@ source text of the batch is ablated with the function above:
 The method returns ``pd.DataFrame`` with ``target`` and ``predictions`` columns,
 where predictions are produced from the ablated inputs.
 
-.. note:: Do not remove tokens from the ``target`` column:
+.. important:: Do not remove tokens from the ``target`` column:
           the references stay intact, only the model inputs change.
 
 .. note:: The NER task is an exception: its target contains one tag
           for each word in the source text. If a word is removed
           from the input, its corresponding tag must also be removed
           to preserve the alignment between predictions and references.
-          For all other tasks, keep the target column unchanged.
 
 .. note:: Ablated inputs can make the model produce empty predictions
           (for example, in closed QA). When reading the predictions CSV
@@ -985,22 +973,24 @@ Stage 9.3. Demonstrate the result in ``start.py``
 
 .. important:: **Stage 9** is required to get the mark **10**.
 
-In the ``main()`` function of the ``start.py`` module after the
-attention analysis block:
+Demonstrate importance analysis, dataset inference with removed tokens
+and evaluation of new results in the ``main()`` function of the ``start.py`` module.
 
-    1. Call ``analyze_token_importance()`` and print the important tokens.
-    2. Call ``infer_dataset_without_tokens()`` with the ids of these tokens
-       and save the result to ``dist/predictions_ablated.csv``.
-    3. Evaluate the ablated predictions with ``TaskEvaluator``
-       and the same metrics as the baseline.
+    1. Analyze token importance and print the most important tokens.
+    2. Run dataset inference with important tokens removed and save the result.
+    3. Evaluate the ablated predictions.
     4. Print the metric drop: baseline score minus ablated score.
 
-.. note:: The reference and the check always use the probe text
-          and ``TOKEN_IMPORTANCE_TOP_K``. For every important token the CI
-          verifies the position, the token id, its text representation and
-          the importance score (with a small numeric tolerance). The order
-          of tokens in the returned list does not matter: they are compared
-          as a set. The CI also evaluates ``dist/predictions_ablated.csv``
-          and requires the ablated metric to match the reference ablated
+.. note:: Use the same text you used for attention analysis to analyse token importance.
+          Analyze the 3 most important tokens.
+          Remove these tokens at the inference step
+          and save the results to ``dist/predictions_ablated.csv`` file
+          in the lab folder.
+          Finally, use metric scores from the normal inference as baseline for evaluation.
+
+.. note:: For every important token its position, id, text representation and
+          the importance score (with a small numeric tolerance) are verified.
+          The order of tokens in the returned list does not matter.
+          Evaluation results are also required to match the reference ablated
           score, so removing the wrong tokens (or not removing them at all)
           fails the check.

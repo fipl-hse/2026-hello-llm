@@ -19,7 +19,6 @@ from admin_utils.references.analysis_reference_scores import (
 )
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.project.lab_settings import LabSettings
-from lab_8_analysis.helpers import ATTENTION_HEATMAP_PATH
 
 
 def _pair_matches(row: dict, pair: dict[str, int | float | str], tolerance: float = 1e-4) -> bool:
@@ -72,10 +71,23 @@ def _compare_attention(
     assert (
         isinstance(attention, list)
         and len(attention) == ATTENTION_TOP_K
-        and all(isinstance(pair, dict) for pair in attention)
+        and all(
+            isinstance(pair, dict)
+            and set(pair)
+            == {
+                "query_index",
+                "query_token",
+                "query_text",
+                "key_index",
+                "key_token",
+                "key_text",
+                "attention",
+            }
+            for pair in attention
+        )
     ), (
         f"analyze_attention must return a list of the {ATTENTION_TOP_K} "
-        f"strongest token pair dicts, got: {attention!r}"
+        f"strongest token pair dicts with the expected keys, got: {attention!r}"
     )
 
     student = sorted(attention, key=lambda row: (row.get("query_index"), row.get("key_index")))
@@ -114,13 +126,16 @@ def run_attention_analysis_check(
         GLOBAL_INFERENCE_BATCH_SIZE,
         "cpu",
     )
-    ATTENTION_HEATMAP_PATH.unlink(missing_ok=True)
-    result = pipeline.analyze_attention(layer=0, head=0)  # type: ignore[attr-defined]
+    attention_heatmap_path = lab_path / "dist" / "attention_heatmap.png"
+    attention_heatmap_path.unlink(missing_ok=True)
+    result = pipeline.analyze_attention(
+        text=ATTENTION_PROBE_TEXT, top_k=ATTENTION_TOP_K, layer=0, head=0
+    )
 
     _compare_attention(result, references.get(model_name), model_name)  # type: ignore[arg-type]
 
     assert (
-        ATTENTION_HEATMAP_PATH.is_file() and ATTENTION_HEATMAP_PATH.stat().st_size > 0
-    ), f"Missing attention heatmap for {model_name}: {ATTENTION_HEATMAP_PATH}"
+        attention_heatmap_path.is_file() and attention_heatmap_path.stat().st_size > 0
+    ), f"Missing attention heatmap for {model_name}: {attention_heatmap_path}"
 
     return True

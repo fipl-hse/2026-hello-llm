@@ -179,14 +179,6 @@ disable_error_code = [
 
 [[tool.mypy.overrides]]
 module = [
-    'admin_utils.references.get_model_analytics',
-]
-disable_error_code = [
-    'import-not-found',
-]
-
-[[tool.mypy.overrides]]
-module = [
     'core_utils.llm.llm_pipeline',
     'core_utils.llm.sft_pipeline',
 ]
@@ -202,10 +194,10 @@ module = [
     'admin_utils.references.get_attention_analytics',
     'admin_utils.references.get_references',
     'admin_utils.references.get_sft_references',
+    'admin_utils.references.get_model_analytics',
 ]
 disable_error_code = [
     'import-not-found',
-    'call-arg',
 ]
 
 [[tool.mypy.overrides]]
@@ -223,7 +215,8 @@ module = [
 ]
 disable_error_code = [
     'empty-body',
-    'name-defined'
+    'name-defined',
+    'no-any-unimported',
 ]
 
 [[tool.mypy.overrides]]
@@ -238,8 +231,7 @@ disable_error_code = [
 
 [[tool.mypy.overrides]]
 module = [
-    'seminars.listing_7_classification',
-    'seminars.listing_8_generation',
+    'core_utils.llm.attention',
 ]
 disable_error_code = [
     'no-any-unimported',
@@ -247,9 +239,8 @@ disable_error_code = [
 
 [[tool.mypy.overrides]]
 module = [
-    'core_utils.llm.attention',
-    'lab_8_analysis.tests.attention_analysis_check',
-    'lab_8_analysis.tests.importance_analysis_check',
+    'seminars.listing_7_classification',
+    'seminars.listing_8_generation',
     'seminars.listing_9_transformer',
     'seminars.listing_10_analyze_model',
     'seminars.listing_11_attention',
@@ -258,7 +249,6 @@ module = [
 disable_error_code = [
     'import-not-found',
     'no-any-unimported',
-    'import-untyped',
 ]
 
 [tool.logging]

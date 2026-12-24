@@ -10,7 +10,7 @@ NaN. Models already present in the output file are skipped, so an
 interrupted collection can be resumed.
 """
 
-# pylint: disable=import-error, wrong-import-order, too-many-locals, assignment-from-no-return, duplicate-code, no-value-for-parameter
+# pylint: disable=import-error, wrong-import-order, too-many-locals, assignment-from-no-return, duplicate-code
 
 from decimal import Decimal, ROUND_FLOOR
 from pathlib import Path
@@ -33,6 +33,7 @@ from admin_utils.constants import (
     GLOBAL_NUM_SAMPLES,
     GLOBAL_SEED,
     QUANTIZATION_EXP,
+    TOKEN_IMPORTANCE_TOP_K,
 )
 from admin_utils.references.get_references import get_task, MainParams
 from admin_utils.references.models import EvaluationReferencesModel, ImportanceReferencesModel
@@ -231,7 +232,9 @@ def get_importance(
         GLOBAL_BATCH_SIZE_TEST,
         DEVICE,
     )
-    top_tokens = pipeline.analyze_token_importance()
+    top_tokens = pipeline.analyze_token_importance(
+        text=ATTENTION_PROBE_TEXT, top_k=TOKEN_IMPORTANCE_TOP_K
+    )
 
     context["tokenizer"] = AutoTokenizer.from_pretrained(model)
     context["removed_ids"] = {token["token"] for token in top_tokens}

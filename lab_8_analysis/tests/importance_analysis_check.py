@@ -71,10 +71,13 @@ def _compare_importance(
     assert (
         isinstance(tokens, list)
         and len(tokens) == TOKEN_IMPORTANCE_TOP_K
-        and all(isinstance(token, dict) for token in tokens)
+        and all(
+            isinstance(token, dict) and set(token) == {"index", "token", "text", "importance"}
+            for token in tokens
+        )
     ), (
         f"analyze_token_importance must return a list of the {TOKEN_IMPORTANCE_TOP_K} "
-        f"most important token dicts, got: {tokens!r}"
+        f"most important token dicts with the expected keys, got: {tokens!r}"
     )
 
     student = sorted(tokens, key=lambda row: row.get("index", -1))
@@ -145,7 +148,9 @@ def run_importance_analysis_check(
     pipeline = pipeline_class(
         model_name, Dataset(), GLOBAL_MAX_LENGTH, GLOBAL_INFERENCE_BATCH_SIZE, "cpu"
     )
-    tokens = pipeline.analyze_token_importance()  # type: ignore[attr-defined]
+    tokens = pipeline.analyze_token_importance(
+        text=ATTENTION_PROBE_TEXT, top_k=TOKEN_IMPORTANCE_TOP_K
+    )
 
     _compare_importance(tokens, reference, model_name)
 
@@ -156,10 +161,9 @@ def run_importance_analysis_check(
         "The mark 10 block of start.py must save them with infer_dataset_without_tokens."
     )
 
-    evaluator = task_evaluator(
+    result = task_evaluator(
         data_path=ablated_predictions_path, metrics=settings.parameters.metrics
-    )
-    result = evaluator.run()
+    ).run()
 
     _compare_ablated_scores(
         result, reference["ablated_scores"][settings.parameters.dataset], model_name

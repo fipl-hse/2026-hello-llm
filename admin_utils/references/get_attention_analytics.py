@@ -2,7 +2,7 @@
 Collect and store attention analytics.
 """
 
-# pylint: disable=import-error, wrong-import-order, no-value-for-parameter
+# pylint: disable=import-error, wrong-import-order
 
 from pathlib import Path
 
@@ -16,6 +16,7 @@ except ImportError:
 
 from admin_utils.constants import (
     ATTENTION_PROBE_TEXT,
+    ATTENTION_TOP_K,
     DEVICE,
     GLOBAL_INFERENCE_BATCH_SIZE,
     GLOBAL_MAX_LENGTH,
@@ -28,7 +29,7 @@ from admin_utils.references.models import (
 from lab_8_analysis.main import LLMPipeline, TaskDataset
 
 
-def get_task(model: str, layer: int = 0, head: int = 0) -> dict:
+def get_task(model: str, layer: int, head: int) -> dict:
     """
     Get attention reference for one model.
 
@@ -52,7 +53,9 @@ def get_task(model: str, layer: int = 0, head: int = 0) -> dict:
         "probe_text": ATTENTION_PROBE_TEXT,
         "layer": layer,
         "head": head,
-        "top_pairs": pipeline.analyze_attention(layer=layer, head=head),
+        "top_pairs": pipeline.analyze_attention(
+            text=ATTENTION_PROBE_TEXT, top_k=ATTENTION_TOP_K, layer=layer, head=head
+        ),
     }
 
 
@@ -71,7 +74,7 @@ def main() -> None:
 
     for model_name in tqdm(sorted(input_references)):
         print(model_name, flush=True)
-        output_model.add(model_name, get_task(model_name))
+        output_model.add(model_name, get_task(model=model_name, layer=0, head=0))
 
     output_model.dump(destination_path)
 

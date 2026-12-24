@@ -136,6 +136,41 @@
             ]
         },
         "specific_file_rules": {
+            "main.py": {
+                "path_contains": "lab_8_analysis",
+                "accepted_modules": {
+                    "pathlib": [
+                        "Path"
+                    ],
+                    "pandas": [
+                        "DataFrame"
+                    ],
+                    "torch": [
+                        "*"
+                    ],
+                    "torch.utils.data": [
+                        "Dataset"
+                    ],
+                    "core_utils.llm.llm_pipeline": [
+                        "AbstractLLMPipeline"
+                    ],
+                    "core_utils.llm.metrics": [
+                        "Metrics"
+                    ],
+                    "core_utils.llm.raw_data_importer": [
+                        "AbstractRawDataImporter"
+                    ],
+                    "core_utils.llm.raw_data_preprocessor": [
+                        "AbstractRawDataPreprocessor"
+                    ],
+                    "core_utils.llm.task_evaluator": [
+                        "AbstractTaskEvaluator"
+                    ],
+                    "core_utils.llm.time_decorator": [
+                        "report_time"
+                    ]
+                }
+            },
             "service.py": {
                 "replacement": {
                     "lab_9_sft": "app, pre_trained_pipeline, fine_tuned_pipeline = None, None, None"
